@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
-import { SafeImage } from "@/components/safe-image";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { formatPrice, tradeTypeLabel, tradeValueLabel } from "@/lib/format";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { Badge } from "@/shared/ui/badge";
+import { Card } from "@/shared/ui/card";
+import { formatPrice, tradeTypeLabel, tradeValueLabel } from "@/shared/lib/format";
 import type { Product } from "@/types/domain";
 
 type MarketPreview = {

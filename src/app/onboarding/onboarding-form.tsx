@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Check, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
 
 export function OnboardingForm({ interests }: { interests: string[] }) {
   const [selected, setSelected] = useState<string[]>(interests.slice(0, 3));

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { firstImageUrl } from "@/lib/image-urls";
+import { firstImageUrl } from "@/shared/lib/text/image-urls";
 
 type SafeImageKind = "product" | "gallery" | "profile" | "banner";
 

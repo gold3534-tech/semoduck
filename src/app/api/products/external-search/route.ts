@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { searchNaverShopping, type NormalizedExternalOffer } from "@/lib/external/naver-shopping";
 import { searchOfficialProductsWithOpenSearch } from "@/lib/external/opensearch-official-products";
 import { productFromDbRow, productSelect } from "@/lib/product-recommendations";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
 
 const synonymGroups = [
   ["롤", "리그오브레전드", "리그 오브 레전드", "League of Legends", "League of Legend", "LoL", "라이엇 스토어", "라이엇스토어"],

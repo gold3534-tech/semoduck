@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Loader2, Send } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
 
 const suggestionTypes = [
   ["gallery_request", "갤러리 추가"],

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Pencil, Trash2, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 
 export function CommentActions({ commentId, initialContent, canEdit }: { commentId: string; initialContent: string; canEdit: boolean }) {
   const router = useRouter();

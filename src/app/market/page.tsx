@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { MarketBoard } from "@/app/market/market-board";
 import { isAdminEmail } from "@/lib/auth";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 import type { Gallery } from "@/types/domain";
 
 export const dynamic = "force-dynamic";

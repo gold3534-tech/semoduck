@@ -5,8 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Gamepad2, Grid3X3, MonitorPlay, Search, Sparkles, Star, Tv, Users } from "lucide-react";
 import { GalleryCard } from "@/components/gallery-card";
-import { SafeImage } from "@/components/safe-image";
-import { Card } from "@/components/ui/card";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { Card } from "@/shared/ui/card";
 import type { Gallery } from "@/types/domain";
 
 const categories = ["전체", "캐릭터", "게임", "애니", "웹툰", "아이돌", "버튜버"];

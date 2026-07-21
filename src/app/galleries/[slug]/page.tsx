@@ -1,18 +1,18 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ExternalLink, PenLine, Users } from "lucide-react";
 import { FollowGalleryButton } from "@/features/gallery/follow";
 import { ProductCard } from "@/components/product-card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
 import { summarizeGallery } from "@/lib/ai";
-import { formatDateTime, postTypeLabel } from "@/lib/format";
+import { formatDateTime, postTypeLabel } from "@/shared/lib/format";
 import { searchNaverShopping, type NormalizedExternalOffer } from "@/lib/external/naver-shopping";
 import { officialSourceForGallery } from "@/lib/official-sources";
 import { productFromDbRow, productSelect } from "@/lib/product-recommendations";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 import type { Product } from "@/types/domain";
 
 export const dynamic = "force-dynamic";

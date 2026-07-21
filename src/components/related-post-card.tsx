@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Heart, MessageCircle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { formatDateTime, postTypeLabel } from "@/lib/format";
+import { Badge } from "@/shared/ui/badge";
+import { Card } from "@/shared/ui/card";
+import { formatDateTime, postTypeLabel } from "@/shared/lib/format";
 import type { RelatedPostItem } from "@/lib/related-post-items";
 
 export function RelatedPostCard({ post }: { post: RelatedPostItem }) {

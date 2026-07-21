@@ -1,19 +1,19 @@
-﻿import { notFound } from "next/navigation";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { CommentActions } from "@/app/posts/[id]/comment-actions";
 import { CommentForm } from "@/app/posts/[id]/comment-form";
 import { PostActions } from "@/app/posts/[id]/post-actions";
 import { RelatedSideCard } from "@/components/related-side-card";
-import { SafeImage } from "@/components/safe-image";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { Badge } from "@/shared/ui/badge";
+import { Card } from "@/shared/ui/card";
 import { isAdminEmail } from "@/lib/auth";
-import { formatDateTime, postTypeLabel } from "@/lib/format";
+import { formatDateTime, postTypeLabel } from "@/shared/lib/format";
 import { fallbackTags } from "@/lib/product-recommendations";
 import { getRelatedSideItems } from "@/lib/related-side-items";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 
 export const dynamic = "force-dynamic";
 

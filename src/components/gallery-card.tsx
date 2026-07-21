@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { Star, Users } from "lucide-react";
-import { SafeImage } from "@/components/safe-image";
-import { Badge } from "@/components/ui/badge";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { Badge } from "@/shared/ui/badge";
 import type { Gallery } from "@/types/domain";
 import type React from "react";
 

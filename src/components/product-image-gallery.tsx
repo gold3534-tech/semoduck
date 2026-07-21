@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
-import { SafeImage } from "@/components/safe-image";
+import { SafeImage } from "@/shared/ui/safe-image";
 
 export function ProductImageGallery({ images, title }: { images: string[]; title: string }) {
   const cleanImages = useMemo(() => images.filter(Boolean), [images]);

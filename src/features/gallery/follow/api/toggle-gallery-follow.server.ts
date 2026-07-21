@@ -1,7 +1,7 @@
 import "server-only";
 
 import { galleryRepository } from "@/entities/gallery/index.server";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 import type { ToggleGalleryFollowResult } from "../model/types";
 
 export async function toggleGalleryFollow(

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import { Badge } from "@/shared/ui/badge";
+import { Card } from "@/shared/ui/card";
 import { ProductLikeButton } from "@/components/product-like-button";
-import { SafeImage } from "@/components/safe-image";
-import { formatPrice } from "@/lib/format";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { formatPrice } from "@/shared/lib/format";
 import { externalGoodsDetailHref } from "@/lib/goods-detail-link";
 import type { Product } from "@/types/domain";
 

@@ -6,11 +6,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bookmark, Edit3, Heart, HeartHandshake, Loader2, MessageCircle, PenLine, Star, Trash2, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { SafeImage } from "@/components/safe-image";
-import { formatDateTime, postTypeLabel, tradeStatusLabel, tradeTypeLabel, tradeValueLabel } from "@/lib/format";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { formatDateTime, postTypeLabel, tradeStatusLabel, tradeTypeLabel, tradeValueLabel } from "@/shared/lib/format";
 
 type Profile = { email: string; nickname: string; role: "admin" | "user" | "guest" };
 type LinkedPost = {

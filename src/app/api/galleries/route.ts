@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { createAdminSupabaseClient } from "@/shared/api/supabase/admin.server";
 
 export async function GET() {
   const admin = createAdminSupabaseClient();

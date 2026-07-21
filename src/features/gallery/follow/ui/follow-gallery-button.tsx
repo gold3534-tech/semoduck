@@ -3,7 +3,7 @@
 import { Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 import { requestGalleryFollowToggle } from "../api/toggle-gallery-follow";
 
 export function FollowGalleryButton({

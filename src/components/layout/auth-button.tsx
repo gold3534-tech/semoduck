@@ -4,7 +4,7 @@ import { LogIn, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import { createBrowserSupabaseClient } from "@/shared/api/supabase/browser";
 
 type SessionResponse = {
   user: {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Loader2, LockKeyhole, UserRound } from "lucide-react";
-import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import { createBrowserSupabaseClient } from "@/shared/api/supabase/browser";
 
 function getAuthCallbackUrl(next: string) {
   const origin = window.location.origin;

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
 import { ProductLikeButton } from "@/components/product-like-button";
-import { SafeImage } from "@/components/safe-image";
-import { formatPrice } from "@/lib/format";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { formatPrice } from "@/shared/lib/format";
 import type { Product } from "@/types/domain";
 
 function productPrice(product: Product) {

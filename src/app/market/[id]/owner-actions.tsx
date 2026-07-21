@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2, Pencil, Trash2 } from "lucide-react";
-import { tradeStatusLabel } from "@/lib/format";
+import { tradeStatusLabel } from "@/shared/lib/format";
 
 const statuses = ["active", "reserved", "completed"] as const;
 

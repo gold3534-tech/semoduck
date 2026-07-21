@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdminEmail } from "@/lib/auth";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/shared/api/supabase/admin.server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 
 async function requireAdmin() {
   const authClient = await createServerSupabaseClient();

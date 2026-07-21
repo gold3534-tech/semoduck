@@ -1,5 +1,5 @@
-﻿import { GalleryBrowser } from "@/app/galleries/gallery-browser";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
+import { GalleryBrowser } from "@/app/galleries/gallery-browser";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
 import type { Gallery } from "@/types/domain";
 
 async function getGalleries(): Promise<Gallery[]> {

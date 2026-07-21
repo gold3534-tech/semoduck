@@ -4,10 +4,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { HelpCircle, ImageIcon, Info, Loader2, PenLine, Send, Sparkles, Upload } from "lucide-react";
 import { UploadedImagePreview } from "@/components/uploaded-image-preview";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { formatPrice } from "@/lib/format";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
+import { formatPrice } from "@/shared/lib/format";
 import type { Product } from "@/types/domain";
 
 type GalleryOption = { id: string; name: string; slug: string };

@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
@@ -12,13 +12,13 @@ import {
   HomeInterestCarousel,
   type HomeInterestItem,
 } from "@/app/home-interest-carousel";
-import { SafeImage } from "@/components/safe-image";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { formatDateTime, postTypeLabel, tradeValueLabel } from "@/lib/format";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { Badge } from "@/shared/ui/badge";
+import { Card } from "@/shared/ui/card";
+import { formatDateTime, postTypeLabel, tradeValueLabel } from "@/shared/lib/format";
 import { productFromDbRow, productSelect } from "@/lib/product-recommendations";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 import type { Gallery, Post, Product } from "@/types/domain";
 
 export const revalidate = 3600;

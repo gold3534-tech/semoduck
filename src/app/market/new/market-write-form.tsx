@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ImageIcon, Loader2, Send, Upload } from "lucide-react";
 import { UploadedImagePreview } from "@/components/uploaded-image-preview";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
 
 type GalleryOption = { id: string; name: string; slug: string };
 type TradeType = "sell" | "exchange" | "giveaway";

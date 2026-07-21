@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ExternalLink, Search, Sparkles } from "lucide-react";
-import { SafeImage } from "@/components/safe-image";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { formatDateTime, formatPrice, tradeStatusLabel, tradeTypeLabel, tradeValueLabel } from "@/lib/format";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { Badge } from "@/shared/ui/badge";
+import { Card } from "@/shared/ui/card";
+import { formatDateTime, formatPrice, tradeStatusLabel, tradeTypeLabel, tradeValueLabel } from "@/shared/lib/format";
 import { searchNaverShopping } from "@/lib/external/naver-shopping";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
 
 export const dynamic = "force-dynamic";
 

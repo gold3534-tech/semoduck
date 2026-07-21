@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Heart, MessageCircle, Star } from "lucide-react";
-import { SafeImage } from "@/components/safe-image";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { postTypeLabel } from "@/lib/format";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { Badge } from "@/shared/ui/badge";
+import { Card } from "@/shared/ui/card";
+import { postTypeLabel } from "@/shared/lib/format";
 
 export type RelatedPostItem = {
   id: string;
