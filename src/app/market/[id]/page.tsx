@@ -15,22 +15,22 @@ import { InquiryForm } from "@/app/market/[id]/inquiry-form";
 import { MarketFavoriteButton } from "@/app/market/[id]/market-favorite-button";
 import { MarketOwnerActions } from "@/app/market/[id]/owner-actions";
 import { RelatedPostCard } from "@/components/related-post-card";
-import { ReportButton } from "@/components/report-button";
-import { SafeImage } from "@/components/safe-image";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { ReportButton } from "@/features/report";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
 import { isAdminEmail } from "@/lib/auth";
 import {
   formatDateTime,
   tradeStatusLabel,
   tradeTypeLabel,
   tradeValueLabel,
-} from "@/lib/format";
-import { parseImageUrls } from "@/lib/image-urls";
+} from "@/shared/lib/format";
+import { parseImageUrls } from "@/shared/lib/text/image-urls";
 import { getRelatedPostsForGoods } from "@/lib/related-post-items";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 
 export const dynamic = "force-dynamic";
 

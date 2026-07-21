@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ExternalLink, ShoppingBag } from "lucide-react";
-import { SafeImage } from "@/components/safe-image";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { formatPrice } from "@/lib/format";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { Badge } from "@/shared/ui/badge";
+import { Card } from "@/shared/ui/card";
+import { formatPrice } from "@/shared/lib/format";
 import type { RelatedSideItem } from "@/lib/related-side-items";
 
 export function RelatedSideCard({ item }: { item: RelatedSideItem }) {

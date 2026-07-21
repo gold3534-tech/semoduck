@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { formatDateTime, postTypeLabel, tradeStatusLabel, tradeTypeLabel } from "@/lib/format";
+import { Badge } from "@/shared/ui/badge";
+import { Card } from "@/shared/ui/card";
+import { formatDateTime, postTypeLabel, tradeStatusLabel, tradeTypeLabel } from "@/shared/lib/format";
 
 type LinkedPost = { id: string; title: string; post_type?: string; created_at?: string; galleries?: { name: string; slug: string } | null };
 type ActivityMarketItem = { id: string; title: string; trade_type: string; status: string; price: number; created_at: string };

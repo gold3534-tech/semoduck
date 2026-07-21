@@ -1,4 +1,4 @@
-import type { PostType } from "@/types/domain";
+import type { PostType } from "@/entities/post";
 
 type SupabaseClient = any;
 

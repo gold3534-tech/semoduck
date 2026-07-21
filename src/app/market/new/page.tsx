@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { MarketWriteForm } from "@/app/market/new/market-write-form";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 
 export const dynamic = "force-dynamic";
 

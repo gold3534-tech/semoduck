@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/shared/api/supabase/admin.server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 
 const schema = z.object({
   nickname: z.string().trim().min(1).max(24).optional(),

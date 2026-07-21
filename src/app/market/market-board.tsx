@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { SafeImage } from "@/components/safe-image";
-import { formatDateTime, tradeStatusLabel, tradeTypeLabel, tradeValueLabel } from "@/lib/format";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { formatDateTime, tradeStatusLabel, tradeTypeLabel, tradeValueLabel } from "@/shared/lib/format";
 import type { Gallery } from "@/types/domain";
 
 const pageSize = 10;

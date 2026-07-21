@@ -10,15 +10,15 @@ import {
   Truck,
 } from "lucide-react";
 import { ProductImageGallery } from "@/components/product-image-gallery";
-import { ProductLikeButton } from "@/components/product-like-button";
+import { ProductLikeButton } from "@/features/product/like";
 import { RelatedPostCard } from "@/components/related-post-card";
-import { ReportButton } from "@/components/report-button";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { ReportButton } from "@/features/report";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
 import { getRelatedPostsForGoods } from "@/lib/related-post-items";
-import { formatPrice, sourceLabel } from "@/lib/format";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
+import { formatPrice, sourceLabel } from "@/shared/lib/format";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
 
 export const dynamic = "force-dynamic";
 

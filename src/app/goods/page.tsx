@@ -1,9 +1,9 @@
 import { GoodsSearch, type RecommendedGoodsGroup } from "@/app/goods/search";
 import { searchNaverShopping } from "@/lib/external/naver-shopping";
-import { productFromDbRow, productSelect } from "@/lib/product-recommendations";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
-import type { Product } from "@/types/domain";
+import { productFromDbRow, productSelect } from "@/entities/product";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
+import type { Product } from "@/entities/product";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";

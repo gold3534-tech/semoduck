@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 
 const updateSchema = z.object({
   title: z.string().min(2).optional(),

@@ -2,8 +2,8 @@ import { searchNaverShopping } from "@/lib/external/naver-shopping";
 import {
   productFromDbRow,
   productSelect,
-} from "@/lib/product-recommendations";
-import type { Product } from "@/types/domain";
+} from "@/entities/product";
+import type { Product } from "@/entities/product";
 
 type SupabaseClient = any;
 

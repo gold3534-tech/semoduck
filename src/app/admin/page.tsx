@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Flag, ImageIcon, Link2, Loader2, ShieldCheck, Trash2, Upload } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
 import { isAdminEmail } from "@/lib/auth";
-import { formatDateTime, sourceLabel } from "@/lib/format";
-import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import { formatDateTime, sourceLabel } from "@/shared/lib/format";
+import { createBrowserSupabaseClient } from "@/shared/api/supabase/browser";
 
 type TargetType = "post" | "market_item" | "product";
 type ReportTarget = { id: string; title?: string | null; content?: string | null; description?: string | null };

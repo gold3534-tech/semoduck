@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminEmail } from "@/lib/auth";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/shared/api/supabase/admin.server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 
 const updateSchema = z.object({
   content: z.string().min(1)

@@ -2,15 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, Heart, Package, ShieldCheck, Star, Truck } from "lucide-react";
 import { ProductImageGallery } from "@/components/product-image-gallery";
-import { ProductLikeButton } from "@/components/product-like-button";
+import { ProductLikeButton } from "@/features/product/like";
 import { RelatedPostList, type RelatedPostItem } from "@/components/related-post-list";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
 import { extractPostKeywords } from "@/lib/ai";
-import { formatPrice } from "@/lib/format";
+import { formatPrice } from "@/shared/lib/format";
 import { extractRelevantTokens, sortByRelevance } from "@/lib/relevance";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
 
 export const dynamic = "force-dynamic";
 

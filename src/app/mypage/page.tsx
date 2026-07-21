@@ -6,11 +6,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bookmark, Edit3, Heart, HeartHandshake, Loader2, MessageCircle, PenLine, Star, Trash2, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { SafeImage } from "@/components/safe-image";
-import { formatDateTime, postTypeLabel, tradeStatusLabel, tradeTypeLabel, tradeValueLabel } from "@/lib/format";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { likedProductsChangedEvent, readLikedProducts } from "@/features/product/like";
+import { formatDateTime, postTypeLabel, tradeStatusLabel, tradeTypeLabel, tradeValueLabel } from "@/shared/lib/format";
 
 type Profile = { email: string; nickname: string; role: "admin" | "user" | "guest" };
 type LinkedPost = {
@@ -167,20 +168,7 @@ export default function MyPage() {
   const [favoriteMarkets, setFavoriteMarkets] = useState<FavoriteMarket[]>([]);
 
   function loadLikedGoods() {
-    const goods: LikedGood[] = [];
-    for (let index = 0; index < window.localStorage.length; index += 1) {
-      const key = window.localStorage.key(index);
-      if (!key?.startsWith("semoduck:liked-product:")) continue;
-      if (window.localStorage.getItem(key) !== "1") continue;
-      const id = key.replace("semoduck:liked-product:", "");
-      const metaText = window.localStorage.getItem(`semoduck:liked-product-meta:${id}`);
-      try {
-        goods.push(metaText ? { id, ...JSON.parse(metaText) } : { id, title: id, href: id.startsWith("external:") ? "/goods" : `/goods/${id}` });
-      } catch {
-        goods.push({ id, title: id, href: id.startsWith("external:") ? "/goods" : `/goods/${id}` });
-      }
-    }
-    setLikedGoods(goods);
+    setLikedGoods(readLikedProducts());
   }
   function loadFavoriteMarkets() {
     const markets: FavoriteMarket[] = [];
@@ -246,11 +234,11 @@ export default function MyPage() {
     loadLikedGoods();
     loadFavoriteMarkets();
 
-    window.addEventListener("semoduck:liked-products-changed", loadLikedGoods);
+    window.addEventListener(likedProductsChangedEvent, loadLikedGoods);
     window.addEventListener("semoduck:favorite-market-changed", loadFavoriteMarkets);
 
     return () => {
-      window.removeEventListener("semoduck:liked-products-changed", loadLikedGoods);
+      window.removeEventListener(likedProductsChangedEvent, loadLikedGoods);
       window.removeEventListener("semoduck:favorite-market-changed", loadFavoriteMarkets);
     };
   }, []);

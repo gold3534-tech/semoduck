@@ -4,15 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Loader2, Search } from "lucide-react";
-import { ProductCard } from "@/components/product-card";
-import { ProductLikeButton } from "@/components/product-like-button";
-import { SafeImage } from "@/components/safe-image";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { formatPrice } from "@/lib/format";
+import { ProductCard } from "@/widgets/product-card";
+import { ProductLikeButton } from "@/features/product/like";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
+import { formatPrice } from "@/shared/lib/format";
 import { externalGoodsDetailHref } from "@/lib/goods-detail-link";
-import type { Product } from "@/types/domain";
+import type { Product } from "@/entities/product";
 
 type ExternalGoodsItem = {
   id: string;

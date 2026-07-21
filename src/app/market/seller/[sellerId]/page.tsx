@@ -6,17 +6,17 @@ import {
   Package,
   Search,
 } from "lucide-react";
-import { SafeImage } from "@/components/safe-image";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import { SafeImage } from "@/shared/ui/safe-image";
+import { Badge } from "@/shared/ui/badge";
+import { Card } from "@/shared/ui/card";
 import {
   formatDateTime,
   tradeStatusLabel,
   tradeTypeLabel,
   tradeValueLabel,
-} from "@/lib/format";
-import { parseImageUrls } from "@/lib/image-urls";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
+} from "@/shared/lib/format";
+import { parseImageUrls } from "@/shared/lib/text/image-urls";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
 
 export const dynamic = "force-dynamic";
 

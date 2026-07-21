@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { SuggestionForm } from "@/app/suggestions/suggestion-form";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 
 export default async function SuggestionsPage() {
   const supabase = await createServerSupabaseClient();

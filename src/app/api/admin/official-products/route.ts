@@ -3,8 +3,8 @@ import { z } from "zod";
 import { isAdminEmail } from "@/lib/auth";
 import { officialProductCandidates, officialProductCandidatesForGallery } from "@/lib/official-product-imports";
 import { collectOfficialShopCandidates } from "@/lib/official-shop-collector";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/shared/api/supabase/admin.server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 
 const importSchema = z.object({
   key: z.string().min(1).optional(),

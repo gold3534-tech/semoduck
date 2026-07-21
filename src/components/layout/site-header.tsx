@@ -7,7 +7,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { AuthButton } from "@/components/layout/auth-button";
 import { isAdminEmail } from "@/lib/auth";
-import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import { createBrowserSupabaseClient } from "@/shared/api/supabase/browser";
 
 const defaultNav = [
   ["홈", "/"],

@@ -1,5 +1,5 @@
 import { OnboardingForm } from "@/app/onboarding/onboarding-form";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
 
 async function getInterests() {
   const admin = createDataSupabaseClient();

@@ -1,8 +1,8 @@
 import { notFound, redirect } from "next/navigation";
-import { EditPostForm } from "@/app/posts/[id]/edit/edit-form";
-import { Card } from "@/components/ui/card";
-import { createDataSupabaseClient } from "@/lib/supabase/data";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { EditPostForm } from "@/features/post/edit";
+import { Card } from "@/shared/ui/card";
+import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
+import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 
 export default async function EditPostPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
