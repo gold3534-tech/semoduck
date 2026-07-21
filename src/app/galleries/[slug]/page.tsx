@@ -1,7 +1,7 @@
 ﻿import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ExternalLink, PenLine, Users } from "lucide-react";
-import { FollowGalleryButton } from "@/app/galleries/[slug]/follow-button";
+import { FollowGalleryButton } from "@/features/gallery/follow";
 import { ProductCard } from "@/components/product-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
