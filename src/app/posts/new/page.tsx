@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { WriteForm } from "@/app/posts/new/write-form";
-import { productFromDbRow, productSelect } from "@/lib/product-recommendations";
+import { productFromDbRow, productSelect } from "@/entities/product";
 import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
 import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 

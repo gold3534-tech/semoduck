@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ExternalLink, PenLine, Users } from "lucide-react";
 import { FollowGalleryButton } from "@/features/gallery/follow";
-import { ProductCard } from "@/components/product-card";
+import { ProductCard } from "@/widgets/product-card";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
@@ -10,10 +10,10 @@ import { summarizeGallery } from "@/lib/ai";
 import { formatDateTime, postTypeLabel } from "@/shared/lib/format";
 import { searchNaverShopping, type NormalizedExternalOffer } from "@/lib/external/naver-shopping";
 import { officialSourceForGallery } from "@/lib/official-sources";
-import { productFromDbRow, productSelect } from "@/lib/product-recommendations";
+import { productFromDbRow, productSelect } from "@/entities/product";
 import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
 import { createServerSupabaseClient } from "@/shared/api/supabase/server";
-import type { Product } from "@/types/domain";
+import type { Product } from "@/entities/product";
 
 export const dynamic = "force-dynamic";
 

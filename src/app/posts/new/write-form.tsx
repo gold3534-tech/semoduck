@@ -8,7 +8,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { formatPrice } from "@/shared/lib/format";
-import type { Product } from "@/types/domain";
+import type { Product } from "@/entities/product";
 
 type GalleryOption = { id: string; name: string; slug: string };
 

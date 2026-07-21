@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
-import { ProductLikeButton } from "@/components/product-like-button";
+import { ProductLikeButton } from "@/features/product/like";
 import { SafeImage } from "@/shared/ui/safe-image";
 import { formatPrice } from "@/shared/lib/format";
-import type { Product } from "@/types/domain";
+import type { Product } from "@/entities/product";
 
 function productPrice(product: Product) {
   const prices = product.offers.map((offer) => offer.price).filter((price) => Number.isFinite(price) && price > 0);

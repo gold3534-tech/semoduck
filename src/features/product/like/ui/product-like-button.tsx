@@ -3,15 +3,7 @@
 import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 import type React from "react";
-
-type LikedProductMeta = {
-  id: string;
-  title?: string;
-  image?: string;
-  href?: string;
-  price?: number;
-  mallName?: string;
-};
+import { isProductLiked, setProductLiked, type LikedProductMeta } from "../model/liked-product-storage";
 
 export function ProductLikeButton({
   productId,
@@ -24,27 +16,19 @@ export function ProductLikeButton({
   compact?: boolean;
   product?: Omit<LikedProductMeta, "id">;
 }) {
-  const storageKey = `semoduck:liked-product:${productId}`;
-  const metaKey = `semoduck:liked-product-meta:${productId}`;
   const [liked, setLiked] = useState(false);
   const [count, setCount] = useState(initialCount);
 
   useEffect(() => {
-    setLiked(window.localStorage.getItem(storageKey) === "1");
-  }, [storageKey]);
+    setLiked(isProductLiked(productId));
+  }, [productId]);
 
   function toggle(event: React.MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
     event.stopPropagation();
     setLiked((current) => {
       const next = !current;
-      window.localStorage.setItem(storageKey, next ? "1" : "0");
-      if (next) {
-        window.localStorage.setItem(metaKey, JSON.stringify({ id: productId, ...product }));
-      } else {
-        window.localStorage.removeItem(metaKey);
-      }
-      window.dispatchEvent(new Event("semoduck:liked-products-changed"));
+      setProductLiked({ id: productId, ...product }, next);
       setCount((value) => Math.max(0, value + (next ? 1 : -1)));
       return next;
     });

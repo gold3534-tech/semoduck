@@ -1,26 +1,15 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Badge } from "@/shared/ui/badge";
 import { Card } from "@/shared/ui/card";
-import { ProductLikeButton } from "@/components/product-like-button";
 import { SafeImage } from "@/shared/ui/safe-image";
 import { formatPrice } from "@/shared/lib/format";
-import { externalGoodsDetailHref } from "@/lib/goods-detail-link";
-import type { Product } from "@/types/domain";
+import type { Product } from "../model/types";
+import { productPrice } from "../model/recommendation";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, href, likeAction }: { product: Product; href: string; likeAction?: ReactNode }) {
   const prices = product.offers.map((offer) => offer.price).filter((price) => Number.isFinite(price) && price > 0);
-  const lowest = prices.length ? Math.min(...prices) : 0;
-  const externalOffer = product.id.startsWith("naver-") ? product.offers[0] : null;
-  const href = externalOffer
-    ? externalGoodsDetailHref({
-        title: product.title,
-        image: product.image,
-        mallName: externalOffer.mallName,
-        price: externalOffer.price,
-        url: externalOffer.url,
-        category: product.category
-      })
-    : `/goods/${product.id}`;
+  const lowest = productPrice(product);
 
   return (
     <Card className="group relative flex h-full flex-col overflow-hidden p-0 transition hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(255,111,155,0.12)]">
@@ -28,7 +17,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="relative aspect-[4/3] overflow-hidden bg-white">
         <SafeImage src={product.image} alt={product.title} kind="product" className="h-full w-full object-contain p-3 transition group-hover:scale-[1.03]" />
         <div className="absolute right-3 top-3 z-20">
-          <ProductLikeButton productId={product.id} initialCount={product.bookmarkCount} compact product={{ title: product.title, image: product.image, href, price: lowest, mallName: product.offers[0]?.mallName || product.brand || product.category }} />
+          {likeAction}
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-2.5">

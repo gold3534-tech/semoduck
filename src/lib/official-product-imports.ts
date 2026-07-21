@@ -1,4 +1,4 @@
-import type { OfferSource } from "@/types/domain";
+import type { OfferSource } from "@/entities/product";
 
 export type OfficialProductCandidate = {
   key: string;

@@ -1,4 +1,5 @@
-import type { EventItem, Gallery, MarketItem, Post, Product } from "@/types/domain";
+import type { Product } from "@/entities/product";
+import type { EventItem, Gallery, MarketItem, Post } from "@/types/domain";
 
 export const interests = ["웹툰", "애니", "게임", "아이돌", "캐릭터", "피규어", "버튜버", "굿즈", "포켓몬", "BTS", "스텔라이브", "롤"];
 

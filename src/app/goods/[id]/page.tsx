@@ -10,7 +10,7 @@ import {
   Truck,
 } from "lucide-react";
 import { ProductImageGallery } from "@/components/product-image-gallery";
-import { ProductLikeButton } from "@/components/product-like-button";
+import { ProductLikeButton } from "@/features/product/like";
 import { RelatedPostCard } from "@/components/related-post-card";
 import { ReportButton } from "@/components/report-button";
 import { Badge } from "@/shared/ui/badge";

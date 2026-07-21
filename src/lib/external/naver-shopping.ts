@@ -1,4 +1,4 @@
-import type { ProductOffer } from "@/types/domain";
+import type { ProductOffer } from "@/entities/product";
 
 type NaverShoppingItem = {
   title: string;

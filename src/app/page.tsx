@@ -16,10 +16,11 @@ import { SafeImage } from "@/shared/ui/safe-image";
 import { Badge } from "@/shared/ui/badge";
 import { Card } from "@/shared/ui/card";
 import { formatDateTime, postTypeLabel, tradeValueLabel } from "@/shared/lib/format";
-import { productFromDbRow, productSelect } from "@/lib/product-recommendations";
+import { productFromDbRow, productSelect } from "@/entities/product";
 import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
 import { createServerSupabaseClient } from "@/shared/api/supabase/server";
-import type { Gallery, Post, Product } from "@/types/domain";
+import type { Product } from "@/entities/product";
+import type { Gallery, Post } from "@/types/domain";
 
 export const revalidate = 3600;
 

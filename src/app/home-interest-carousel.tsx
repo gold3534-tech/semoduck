@@ -7,7 +7,7 @@ import { SafeImage } from "@/shared/ui/safe-image";
 import { Badge } from "@/shared/ui/badge";
 import { Card } from "@/shared/ui/card";
 import { formatPrice, tradeTypeLabel, tradeValueLabel } from "@/shared/lib/format";
-import type { Product } from "@/types/domain";
+import type { Product } from "@/entities/product";
 
 type MarketPreview = {
   id: string;

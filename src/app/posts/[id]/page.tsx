@@ -10,7 +10,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Card } from "@/shared/ui/card";
 import { isAdminEmail } from "@/lib/auth";
 import { formatDateTime, postTypeLabel } from "@/shared/lib/format";
-import { fallbackTags } from "@/lib/product-recommendations";
+import { fallbackTags } from "@/entities/product";
 import { getRelatedSideItems } from "@/lib/related-side-items";
 import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
 import { createServerSupabaseClient } from "@/shared/api/supabase/server";

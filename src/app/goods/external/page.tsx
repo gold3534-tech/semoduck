@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, Heart, Package, ShieldCheck, Star, Truck } from "lucide-react";
 import { ProductImageGallery } from "@/components/product-image-gallery";
-import { ProductLikeButton } from "@/components/product-like-button";
+import { ProductLikeButton } from "@/features/product/like";
 import { RelatedPostList, type RelatedPostItem } from "@/components/related-post-list";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";

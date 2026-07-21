@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { searchNaverShopping, type NormalizedExternalOffer } from "@/lib/external/naver-shopping";
 import { searchOfficialProductsWithOpenSearch } from "@/lib/external/opensearch-official-products";
-import { productFromDbRow, productSelect } from "@/lib/product-recommendations";
+import { productFromDbRow, productSelect } from "@/entities/product";
 import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
 
 const synonymGroups = [
