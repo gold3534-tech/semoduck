@@ -15,7 +15,7 @@ import { InquiryForm } from "@/app/market/[id]/inquiry-form";
 import { MarketFavoriteButton } from "@/app/market/[id]/market-favorite-button";
 import { MarketOwnerActions } from "@/app/market/[id]/owner-actions";
 import { RelatedPostCard } from "@/components/related-post-card";
-import { ReportButton } from "@/components/report-button";
+import { ReportButton } from "@/features/report";
 import { SafeImage } from "@/shared/ui/safe-image";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";

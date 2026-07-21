@@ -4,7 +4,7 @@ import { SafeImage } from "@/shared/ui/safe-image";
 import { Badge } from "@/shared/ui/badge";
 import { Card } from "@/shared/ui/card";
 import { postTypeLabel } from "@/shared/lib/format";
-import type { Post } from "@/types/domain";
+import type { Post } from "../model/types";
 
 export function PostCard({ post }: { post: Post }) {
   return (

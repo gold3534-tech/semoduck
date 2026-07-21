@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { EditPostForm } from "@/app/posts/[id]/edit/edit-form";
+import { EditPostForm } from "@/features/post/edit";
 import { Card } from "@/shared/ui/card";
 import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
 import { createServerSupabaseClient } from "@/shared/api/supabase/server";

@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
-import { CommentActions } from "@/app/posts/[id]/comment-actions";
-import { CommentForm } from "@/app/posts/[id]/comment-form";
-import { PostActions } from "@/app/posts/[id]/post-actions";
+import { CommentActions } from "@/features/comment/manage";
+import { CommentForm } from "@/features/comment/create";
+import { PostActions } from "@/widgets/post-actions";
 import { RelatedSideCard } from "@/components/related-side-card";
 import { SafeImage } from "@/shared/ui/safe-image";
 import { Badge } from "@/shared/ui/badge";

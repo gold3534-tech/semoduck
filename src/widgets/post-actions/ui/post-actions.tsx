@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Bookmark, Heart, Loader2, Pencil, Trash2 } from "lucide-react";
-import { ReportButton } from "@/components/report-button";
+import { ReportButton } from "@/features/report";
 import { Button } from "@/shared/ui/button";
 
 export function PostActions({

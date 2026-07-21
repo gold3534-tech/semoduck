@@ -5,7 +5,8 @@ import { productFromDbRow, productSelect, type Product } from "@/entities/produc
 import { createDataSupabaseClient } from "@/shared/api/supabase/data.server";
 import { createServerSupabaseClient } from "@/shared/api/supabase/server";
 import type { HomeInterestItem } from "@/widgets/home-interest-feed";
-import type { Gallery, Post } from "@/types/domain";
+import type { Post } from "@/entities/post";
+import type { Gallery } from "@/types/domain";
 const HOME_CACHE_SECONDS = 3600;
 
 type MarketPreview = {
