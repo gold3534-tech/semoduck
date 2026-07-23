@@ -1,12 +1,10 @@
 import { GoodsSearch, type RecommendedGoodsGroup } from "@/app/goods/search";
-import { searchNaverShopping } from "@/lib/external/naver-shopping";
 import { productFromDbRow, productSelect } from "@/lib/product-recommendations";
 import { createDataSupabaseClient } from "@/lib/supabase/data";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type { Product } from "@/types/domain";
 
 export const dynamic = "force-dynamic";
-export const fetchCache = "force-no-store";
 
 const groupSize = 10;
 const recommendedGroupsCache = new Map<string, { expiresAt: number; groups: RecommendedGoodsGroup[] }>();
@@ -36,46 +34,17 @@ const conflictTerms: Record<string, string[]> = {
   스텔라이브: ["포켓몬", "Pokemon", "원피스", "One Piece", "지브리", "리그오브레전드", "BTS", "방탄"]
 };
 
-function productFromExternal(item: Awaited<ReturnType<typeof searchNaverShopping>>["items"][number], interest: string): Product {
-  return {
-    id: `naver-${item.id}`,
-    title: item.title,
-    normalizedTitle: item.title.toLowerCase(),
-    brand: item.brand ?? item.mallName,
-    category: item.category ?? interest,
-    description: item.category ?? `${interest} 관련 굿즈`,
-    image: item.image ?? "/placeholder-goods.svg",
-    isOfficialProduct: item.isOfficial,
-    tags: [interest, item.category].filter(Boolean) as string[],
-    gallerySlugs: [],
-    bookmarkCount: 0,
-    offers: [
-      {
-        id: item.id,
-        source: item.source,
-        mallName: item.mallName,
-        price: item.price,
-        shippingFee: item.shippingFee,
-        condition: item.condition,
-        isOfficial: item.isOfficial,
-        isUsed: item.isUsed,
-        url: item.url
-      }
-    ]
-  };
-}
-
 async function getUserInterests() {
   const authClient = await createServerSupabaseClient();
-  const { data: auth, error: authError } = await authClient.auth.getUser();
+  const { data: auth, error: authError } = await authClient.auth.getSession();
   if (authError && authError.name !== "AuthSessionMissingError") {
     throw new Error("로그인 상태를 확인하지 못했습니다.", { cause: authError });
   }
-  if (!auth.user) return { interests: [], isLoggedIn: false };
+  if (!auth.session?.user) return { interests: [], isLoggedIn: false };
 
   const supabase = createDataSupabaseClient();
-  const { data, error } = await supabase.from("user_interests").select("interests(name)").eq("user_id", auth.user.id);
-  if (error) throw new Error("관심사를 불러오지 못했습니다.", { cause: error });
+  const { data, error } = await supabase.from("user_interests").select("interests(name)").eq("user_id", auth.session.user.id).abortSignal(AbortSignal.timeout(500));
+  if (error) return { interests: [], isLoggedIn: true };
   const interests = ((data ?? []) as Array<{
     interests: { name?: string | null } | Array<{ name?: string | null }> | null;
   }>).map((row) => {
@@ -145,20 +114,6 @@ function shuffleDaily<T extends { id: string }>(items: T[], interest: string, bu
   return [...items].sort((a, b) => seededValue(`${day}:${interest}:${bucket}:${a.id}`) - seededValue(`${day}:${interest}:${bucket}:${b.id}`));
 }
 
-async function withTimeout<T>(work: Promise<T>, fallback: T, timeoutMs = 1500) {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([
-      work,
-      new Promise<T>((resolve) => {
-        timer = setTimeout(() => resolve(fallback), timeoutMs);
-      })
-    ]);
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
-}
-
 async function getLocalProducts(interest: string) {
   const supabase = createDataSupabaseClient();
   const filters = termsForInterest(interest).flatMap((term) => [`title.ilike.%${term}%`, `brand.ilike.%${term}%`]);
@@ -181,13 +136,7 @@ async function getLocalProducts(interest: string) {
     .map((item) => item.product);
 }
 
-async function getExternalProducts(interest: string) {
-  const terms = termsForInterest(interest);
-  const external = await withTimeout(searchNaverShopping(`${terms[0]} 굿즈`, 24), { items: [], usedMock: false, total: 0, query: terms[0] });
-  return external.items.map((item) => productFromExternal(item, interest)).filter((product) => isRelevantProduct(product, interest));
-}
-
-function mergeProducts(interest: string, localProducts: Product[], externalProducts: Product[]) {
+function mergeProducts(interest: string, localProducts: Product[]) {
   const official = shuffleDaily(
     localProducts.filter((product) => officialRank(product)),
     interest,
@@ -198,10 +147,9 @@ function mergeProducts(interest: string, localProducts: Product[], externalProdu
     interest,
     "local"
   );
-  const external = shuffleDaily(externalProducts, interest, "external").slice(0, 4);
   const seen = new Set<string>();
-  const primaryMix = [...official, ...external, ...localOther.slice(0, 2)];
-  const backfill = shuffleDaily([...localProducts, ...externalProducts], interest, "backfill");
+  const primaryMix = [...official, ...localOther.slice(0, 2)];
+  const backfill = shuffleDaily(localProducts, interest, "backfill");
 
   return [...primaryMix, ...backfill]
     .filter((product) => {
@@ -227,8 +175,8 @@ async function getRecommendedGroups(): Promise<RecommendedGoodsGroup[]> {
 
   const groups = await Promise.all(
     targets.map(async (interest) => {
-      const [localProducts, externalProducts] = await Promise.all([getLocalProducts(interest), getExternalProducts(interest)]);
-      return { title: `${interest} 추천 굿즈`, products: mergeProducts(interest, localProducts, externalProducts) };
+      const localProducts = await getLocalProducts(interest);
+      return { title: `${interest} 추천 굿즈`, products: mergeProducts(interest, localProducts) };
     })
   );
 

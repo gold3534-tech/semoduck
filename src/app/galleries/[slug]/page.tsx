@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { summarizeGallery } from "@/lib/ai";
 import { formatDateTime, postTypeLabel } from "@/lib/format";
-import { searchNaverShopping, type NormalizedExternalOffer } from "@/lib/external/naver-shopping";
 import { officialSourceForGallery } from "@/lib/official-sources";
 import { productFromDbRow, productSelect } from "@/lib/product-recommendations";
 import { createDataSupabaseClient } from "@/lib/supabase/data";
@@ -44,35 +43,6 @@ function scoreProductForTerms(product: Product, terms: string[]) {
   }, 0);
 }
 
-function productFromExternal(item: NormalizedExternalOffer, gallery: { slug: string; name: string; category: string }): Product {
-  return {
-    id: `naver-${item.id}`,
-    title: item.title,
-    normalizedTitle: item.title.toLowerCase(),
-    brand: item.brand ?? item.mallName,
-    category: item.category ?? gallery.category,
-    description: `${gallery.name} 관련 외부 판매 링크`,
-    image: item.image ?? "/placeholder-goods.svg",
-    isOfficialProduct: item.isOfficial,
-    tags: [gallery.name, gallery.category, item.category].filter(Boolean) as string[],
-    gallerySlugs: [gallery.slug],
-    bookmarkCount: 0,
-    offers: [
-      {
-        id: item.id,
-        source: item.source,
-        mallName: item.mallName,
-        price: item.price,
-        shippingFee: item.shippingFee,
-        condition: item.condition,
-        isOfficial: item.isOfficial,
-        isUsed: item.isUsed,
-        url: item.url
-      }
-    ]
-  };
-}
-
 export default async function GalleryDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const normalizedSlug = decodeURIComponent(slug).replace(/[\s-]+/g, "").toLowerCase();
@@ -80,20 +50,20 @@ export default async function GalleryDetailPage({ params }: { params: Promise<{ 
     redirect("/galleries/eternal-return");
   }
 
-  const supabase = createDataSupabaseClient();
   const authClient = await createServerSupabaseClient();
-  const { data: auth, error: authError } = await authClient.auth.getUser();
-  if (authError && authError.name !== "AuthSessionMissingError") {
-    throw new Error("로그인 상태를 확인하지 못했습니다.", { cause: authError });
-  }
-  const gallery = await getGalleryBySlug(slug);
+  const [gallery, authResult] = await Promise.all([
+    getGalleryBySlug(slug),
+    authClient.auth.getSession(),
+  ]);
   if (!gallery) notFound();
+  const supabase = createDataSupabaseClient();
+  const sessionUser = authResult.data.session?.user;
   const goodsTargetCount = Math.min(10, Math.max(5, Math.ceil(Number(gallery.post_count ?? 0) / 100)));
   const goodsTerms = termsForGallery(gallery);
   const goodsFilters = goodsTerms.flatMap((term) => [`title.ilike.%${term}%`, `brand.ilike.%${term}%`, `description.ilike.%${term}%`]);
   const [followResult, officialSourceResult, postsResult, goodsResult] = await Promise.all([
-    auth.user
-      ? supabase.from("gallery_follows").select("id").eq("gallery_id", gallery.id).eq("user_id", auth.user.id).maybeSingle()
+    sessionUser
+      ? authClient.from("gallery_follows").select("id").eq("gallery_id", gallery.id).eq("user_id", sessionUser.id).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
     supabase.from("gallery_official_sources").select("official_site_url,official_shop_url,shop_label,notes").eq("gallery_id", gallery.id).maybeSingle(),
     supabase.from("posts").select("id,title,content,post_type,like_count,comment_count,bookmark_count,created_at,profiles(nickname,email)").eq("gallery_id", gallery.id).eq("is_deleted", false).order("created_at", { ascending: false }).limit(20),
@@ -101,11 +71,12 @@ export default async function GalleryDetailPage({ params }: { params: Promise<{ 
       ? supabase.from("products").select(productSelect).or(goodsFilters.join(",")).order("is_official_product", { ascending: false }).order("created_at", { ascending: false }).limit(80)
       : Promise.resolve({ data: [], error: null })
   ]);
-  const queryError = followResult.error ?? officialSourceResult.error ?? postsResult.error ?? goodsResult.error;
+  const optionalTableMissing = officialSourceResult.error?.code === "PGRST205" || officialSourceResult.error?.code === "42P01";
+  const queryError = followResult.error ?? postsResult.error;
   if (queryError) throw new Error("갤러리 상세 정보를 불러오지 못했습니다.", { cause: queryError });
 
   const follow = followResult.data;
-  const dbOfficialSource = officialSourceResult.data;
+  const dbOfficialSource = optionalTableMissing ? null : officialSourceResult.data;
   const posts = postsResult.data ?? [];
   const fallbackOfficialSource = officialSourceForGallery(gallery.slug);
   const officialSource = dbOfficialSource
@@ -117,7 +88,7 @@ export default async function GalleryDetailPage({ params }: { params: Promise<{ 
       }
     : fallbackOfficialSource;
   const gallerySummary = await summarizeGallery(posts.map((post) => `${post.title}\n${post.content}`).join("\n\n"));
-  const localGoods = (goodsResult.data ?? [])
+  const localGoods = (goodsResult.error ? [] : goodsResult.data ?? [])
     .map(productFromDbRow)
     .filter((product) => product.offers.length)
     .map((product) => ({ product, score: scoreProductForTerms(product, goodsTerms) }))
@@ -129,12 +100,8 @@ export default async function GalleryDetailPage({ params }: { params: Promise<{ 
         b.product.bookmarkCount - a.product.bookmarkCount
     )
     .map((item) => item.product);
-  const externalGoods =
-    localGoods.length < goodsTargetCount
-      ? (await searchNaverShopping(`${goodsTerms[0] ?? gallery.name} 굿즈`, Math.max(20, goodsTargetCount * 3))).items.map((item) => productFromExternal(item, gallery))
-      : [];
   const seenGoods = new Set<string>();
-  const goods = [...localGoods, ...externalGoods]
+  const goods = localGoods
     .filter((product) => {
       const key = product.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
       if (!key || seenGoods.has(key)) return false;

@@ -18,9 +18,13 @@ export function invalidateMarketData(itemId?: string) {
 
 export function invalidateGalleryData(slug?: string) {
   revalidateTag("home-base");
+  revalidateTag("galleries");
   revalidatePath("/");
   revalidatePath("/galleries");
-  if (slug) revalidatePath(`/galleries/${slug}`);
+  if (slug) {
+    revalidateTag(`gallery:${slug}`);
+    revalidatePath(`/galleries/${slug}`);
+  }
 }
 
 export function invalidateGoodsData(productId?: string) {

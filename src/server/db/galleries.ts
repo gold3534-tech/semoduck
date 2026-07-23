@@ -1,10 +1,11 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { createDataSupabaseClient } from "@/lib/supabase/data";
 import { appAsset } from "@/lib/app-assets";
 import type { Gallery } from "@/types/domain";
 
-export async function getGalleries(): Promise<Gallery[]> {
+async function getGalleriesUncached(): Promise<Gallery[]> {
   const supabase = createDataSupabaseClient();
   const { data, error } = await supabase
     .from("galleries")
@@ -26,7 +27,12 @@ export async function getGalleries(): Promise<Gallery[]> {
   }));
 }
 
-export async function getGalleryBySlug(slug: string) {
+export const getGalleries = unstable_cache(getGalleriesUncached, ["galleries-list"], {
+  revalidate: 3600,
+  tags: ["galleries"],
+});
+
+async function getGalleryBySlugUncached(slug: string) {
   const supabase = createDataSupabaseClient();
   const { data, error } = await supabase
     .from("galleries")
@@ -36,4 +42,11 @@ export async function getGalleryBySlug(slug: string) {
 
   if (error) throw new Error("갤러리 정보를 불러오지 못했습니다.", { cause: error });
   return data;
+}
+
+export async function getGalleryBySlug(slug: string) {
+  return unstable_cache(() => getGalleryBySlugUncached(slug), ["gallery-by-slug", slug], {
+    revalidate: 3600,
+    tags: ["galleries", `gallery:${slug}`],
+  })();
 }

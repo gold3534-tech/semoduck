@@ -11,12 +11,12 @@ export const dynamic = "force-dynamic";
 async function getData() {
   const supabase = createDataSupabaseClient();
   const authClient = await createServerSupabaseClient();
-  const { data: auth, error: authError } = await authClient.auth.getUser();
+  const { data: auth, error: authError } = await authClient.auth.getSession();
   if (authError && authError.name !== "AuthSessionMissingError") {
     throw new Error("로그인 상태를 확인하지 못했습니다.", { cause: authError });
   }
-  const currentUserId = auth.user?.id ?? null;
-  const isAdmin = isAdminEmail(auth.user?.email);
+  const currentUserId = auth.session?.user.id ?? null;
+  const isAdmin = isAdminEmail(auth.session?.user.email);
 
   const [itemsResult, galleriesResult] = await Promise.all([
     supabase
