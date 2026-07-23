@@ -2,6 +2,22 @@ import { createClient } from "@supabase/supabase-js";
 import { readdir, readFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 
+async function loadLocalEnv() {
+  try {
+    const text = await readFile(join(process.cwd(), ".env.local"), "utf8");
+    for (const line of text.split(/\r?\n/)) {
+      const match = line.match(/^\s*([^#=]+)=(.*)$/);
+      if (match && !process.env[match[1].trim()]) {
+        process.env[match[1].trim()] = match[2].trim().replace(/^["']|["']$/g, "");
+      }
+    }
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+}
+
+await loadLocalEnv();
+
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!supabaseUrl || !serviceRoleKey) {
