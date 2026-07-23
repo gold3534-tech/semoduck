@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isAdminEmail } from "@/lib/auth";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { invalidateGalleryData } from "@/server/cache/invalidation";
 
 const createGallerySchema = z.object({
   name: z.string().min(2),
@@ -73,5 +74,6 @@ export async function POST(request: Request) {
     });
   }
 
+  invalidateGalleryData(slug);
   return NextResponse.json({ id: data.id, slug });
 }

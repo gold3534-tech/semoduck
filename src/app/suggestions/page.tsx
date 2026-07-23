@@ -2,6 +2,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { SuggestionForm } from "@/app/suggestions/suggestion-form";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { appAsset } from "@/lib/app-assets";
 
 export default async function SuggestionsPage() {
   const supabase = await createServerSupabaseClient();
@@ -19,7 +20,7 @@ export default async function SuggestionsPage() {
       <section className="relative h-[155px] overflow-hidden rounded-[1.5rem] border border-[#dfc5ee] bg-[#fff8fb] p-5 shadow-soft md:h-[175px] md:p-6">
         <div className="absolute -inset-8">
           <Image
-            src="/semoduck-suggestions-hero.png"
+            src={appAsset("/semoduck-suggestions-hero.png")}
             alt="세모덕 제안 히어로"
             fill
             priority

@@ -12,9 +12,10 @@ type ProductOfferRow = {
   is_used?: boolean | null;
   special_benefit?: string | null;
   url?: string | null;
+  external_links?: { short_code?: string | null } | Array<{ short_code?: string | null }> | null;
 };
 
-type ProductDbRow = {
+export type ProductDbRow = {
   id: string;
   title: string;
   normalized_title?: string | null;
@@ -52,7 +53,8 @@ export const productSelect = `
     is_official,
     is_used,
     special_benefit,
-    url
+    url,
+    external_links (short_code)
   )
 `;
 
@@ -211,6 +213,7 @@ function guessGallerySlugs(row: ProductDbRow) {
 }
 
 function offerFromRow(row: ProductOfferRow): ProductOffer {
+  const externalLink = Array.isArray(row.external_links) ? row.external_links[0] : row.external_links;
   return {
     id: row.id ?? "",
     source: normalizeOfferSource(row.source, row.is_official, row.is_used),
@@ -221,7 +224,7 @@ function offerFromRow(row: ProductOfferRow): ProductOffer {
     isOfficial: Boolean(row.is_official),
     isUsed: Boolean(row.is_used),
     specialBenefit: row.special_benefit ?? undefined,
-    url: row.url ?? "",
+    url: externalLink?.short_code ? `/go/${encodeURIComponent(externalLink.short_code)}` : row.url ?? "",
   };
 }
 

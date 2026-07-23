@@ -4,6 +4,8 @@ export function UploadedImagePreview({ url, onRemove }: { url: string; onRemove:
   return (
     <div className="grid gap-3 rounded-lg border border-slate-200 bg-white p-3 md:grid-cols-[9rem_1fr_auto] md:items-center">
       <div className="overflow-hidden rounded-lg bg-slate-100">
+        {/* Blob previews are local and short-lived, so next/image provides no benefit here. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={url} alt="업로드한 이미지 미리보기" className="aspect-[4/3] w-full object-cover" />
       </div>
       <div className="min-w-0">

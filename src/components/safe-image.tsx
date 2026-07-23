@@ -2,14 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { firstImageUrl } from "@/lib/image-urls";
+import { appAsset } from "@/lib/app-assets";
 
 type SafeImageKind = "product" | "gallery" | "profile" | "banner";
 
 const fallbackByKind: Record<SafeImageKind, string> = {
-  product: "/semoduck-icon.png",
-  gallery: "/semoduck-gallery-hero.png",
-  profile: "/semoduck-profile-duck.png",
-  banner: "/semoduck-goods-hero.png"
+  product: appAsset("/semoduck-icon.png"),
+  gallery: appAsset("/semoduck-icon.png"),
+  profile: appAsset("/semoduck-profile-duck.webp"),
+  banner: appAsset("/semoduck-icon.png")
 };
 
 type SafeImageProps = {
@@ -36,6 +37,8 @@ export function SafeImage({ src, alt = "", kind = "product", fallbackSrc, classN
   }, [initialSrc]);
 
   return (
+    // Remote and user-provided URLs can fail independently of Next.js image optimization.
+    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={currentSrc}
       alt={alt}

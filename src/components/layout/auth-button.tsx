@@ -3,7 +3,7 @@
 import { LogIn, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 type SessionResponse = {
@@ -14,7 +14,7 @@ type SessionResponse = {
   } | null;
 };
 
-export function AuthButton() {
+export function AuthButton({ onUserChange }: { onUserChange?: (user: SessionResponse["user"]) => void }) {
   const router = useRouter();
   const pathname = usePathname();
   const [email, setEmail] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export function AuthButton() {
   const [ready, setReady] = useState(false);
   const [nextPath, setNextPath] = useState(pathname || "/");
 
-  async function loadProfile() {
+  const loadProfile = useCallback(async () => {
     try {
       const response = await fetch("/api/auth/session", { cache: "no-store" });
       const data = (await response.json()) as SessionResponse;
@@ -30,10 +30,11 @@ export function AuthButton() {
 
       setEmail(user?.email ?? null);
       setNickname(user?.nickname ?? user?.email?.split("@")[0] ?? null);
+      onUserChange?.(user ?? null);
     } finally {
       setReady(true);
     }
-  }
+  }, [onUserChange]);
 
   useEffect(() => {
     setNextPath(`${window.location.pathname}${window.location.search}`);
@@ -42,24 +43,23 @@ export function AuthButton() {
   useEffect(() => {
     const supabase = createBrowserSupabaseClient();
     loadProfile();
-    const refreshTimer = window.setTimeout(loadProfile, 500);
     window.addEventListener("focus", loadProfile);
     const { data: listener } = supabase.auth.onAuthStateChange(() => {
       loadProfile();
     });
 
     return () => {
-      window.clearTimeout(refreshTimer);
       window.removeEventListener("focus", loadProfile);
       listener.subscription.unsubscribe();
     };
-  }, []);
+  }, [loadProfile]);
 
   async function signOut() {
     const supabase = createBrowserSupabaseClient();
     await supabase.auth.signOut();
     setEmail(null);
     setNickname(null);
+    onUserChange?.(null);
     router.push("/");
     router.refresh();
   }

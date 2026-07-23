@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatPrice } from "@/lib/format";
+import { appAsset } from "@/lib/app-assets";
 import { externalGoodsDetailHref } from "@/lib/goods-detail-link";
 import type { Product } from "@/types/domain";
 
@@ -127,7 +128,7 @@ export function GoodsSearch({ recommendedGroups, initialQuery = "" }: { recommen
     <div className="space-y-3">
       <section className="relative min-h-[11.5rem] overflow-hidden rounded-2xl border-2 border-[#cfa9ed] bg-[#fbf4ff] p-4 shadow-[0_10px_26px_rgba(126,80,178,0.05)] md:min-h-[12.5rem] md:p-5">
         <Image
-          src="/semoduck-goods-hero.png"
+          src={appAsset("/semoduck-goods-hero.png")}
           alt=""
           fill
           priority

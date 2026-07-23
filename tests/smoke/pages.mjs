@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from "node:child_process";
+import { join } from "node:path";
 
 const port = process.env.SMOKE_PORT ?? "3200";
 const baseUrl = `http://localhost:${port}`;
@@ -85,12 +86,8 @@ async function discoverDynamicPages() {
 }
 
 async function main() {
-  const command = process.platform === "win32" ? "cmd.exe" : "npm";
-  const args =
-    process.platform === "win32"
-      ? ["/d", "/s", "/c", `npm.cmd run dev -- --hostname localhost --port ${port}`]
-      : ["run", "dev", "--", "--hostname", "localhost", "--port", port];
-  const server = spawn(command, args, {
+  const nextBin = join(process.cwd(), "node_modules", "next", "dist", "bin", "next");
+  const server = spawn(process.execPath, [nextBin, "dev", "--hostname", "localhost", "--port", port], {
     cwd: process.cwd(),
     env: { ...process.env, PORT: port },
     stdio: ["ignore", "pipe", "pipe"]

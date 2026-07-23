@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { WriteForm } from "@/app/posts/new/write-form";
+import { appAsset } from "@/lib/app-assets";
 import { productFromDbRow, productSelect } from "@/lib/product-recommendations";
 import { createDataSupabaseClient } from "@/lib/supabase/data";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -41,7 +42,7 @@ export default async function NewPostPage() {
   return (
     <div className="space-y-4">
       <section className="relative overflow-hidden rounded-[1.5rem] border border-[#ead0f4] bg-white/82 p-4 shadow-[0_12px_34px_rgba(126,80,178,0.06)] md:p-5">
-        <Image src="/semoduck-write-hero.png" alt="" width={88} height={58} priority className="pointer-events-none absolute bottom-0 right-6 hidden md:block" />
+        <Image src={appAsset("/semoduck-write-hero.png")} alt="" width={88} height={58} priority className="pointer-events-none absolute bottom-0 right-6 hidden md:block" />
         <p className="text-sm font-black text-[#ff6f9b]">글쓰기 ✨</p>
         <h1 className="mt-1 text-2xl font-black leading-tight text-[#6f4ab4] md:text-3xl">글쓰기</h1>
         <p className="mt-2 max-w-xl text-sm font-bold leading-6 text-[#5b506b]">갤러리에 덕질 이야기를 남겨보세요.</p>

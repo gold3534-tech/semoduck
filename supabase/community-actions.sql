@@ -21,14 +21,3 @@ for insert with check (auth.uid() = user_id);
 
 create policy "own reactions delete" on public.post_reactions
 for delete using (auth.uid() = user_id);
-
-create or replace function public.increment_post_comment_count(target_post_id uuid)
-returns void
-language sql
-security definer
-as $$
-  update public.posts
-  set comment_count = comment_count + 1,
-      updated_at = now()
-  where id = target_post_id;
-$$;

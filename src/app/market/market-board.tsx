@@ -14,7 +14,7 @@ const pageSize = 10;
 const filters = ["전체", "판매", "교환", "나눔", "거래 가능", "예약중", "거래완료"];
 
 type TradeType = "sell" | "exchange" | "giveaway";
-type MarketItem = {
+export type MarketItem = {
   id: string;
   seller_id: string;
   title: string;

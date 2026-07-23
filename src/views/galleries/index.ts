@@ -1,0 +1,1 @@
+export { GalleriesPage } from "./GalleriesPage";

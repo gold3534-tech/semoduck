@@ -3,11 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "migrate:public-images": "node scripts/migrate-public-images-to-storage.mjs",
+    "cleanup:orphan-media": "node scripts/cleanup-orphan-media.mjs",
     "predev": "node scripts/clean-next-dev-cache.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "seed:auth": "node scripts/seed-auth-users.mjs",
     "seed:demo-users": "node scripts/create-demo-login-users.mjs",
     "check:supabase": "node scripts/check-supabase-setup.mjs",
@@ -30,9 +32,11 @@
     "next": "^15.1.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "sharp": "^0.35.3",
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.5",
     "@types/node": "^22.10.7",
     "@types/react": "^19.0.7",
     "@types/react-dom": "^19.0.3",

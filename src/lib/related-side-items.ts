@@ -4,8 +4,10 @@ import {
   productSelect,
 } from "@/lib/product-recommendations";
 import type { Product } from "@/types/domain";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { ProductDbRow } from "@/lib/product-recommendations";
+import { toPostgrestSearchTerm } from "@/shared/utils/search";
 
-type SupabaseClient = any;
 
 type GalleryInput = {
   id: string;
@@ -321,6 +323,8 @@ function buildSearchContext({
 function buildIlikeFilters(fields: string[], keywords: string[]) {
   return keywords
     .slice(0, 8)
+    .map(toPostgrestSearchTerm)
+    .filter(Boolean)
     .flatMap((keyword) =>
       fields.map((field) => `${field}.ilike.%${keyword}%`)
     );
@@ -554,7 +558,7 @@ export async function getRelatedSideItems({
           .or(marketFilters.join(","))
           .order("created_at", { ascending: false })
           .limit(20)
-      : { data: [] },
+      : { data: [], error: null },
 
     productFilters.length
       ? supabase
@@ -564,10 +568,13 @@ export async function getRelatedSideItems({
           .order("is_official_product", { ascending: false })
           .order("created_at", { ascending: false })
           .limit(30)
-      : { data: [] },
+      : { data: [], error: null },
 
     searchNaverShopping(searchQuery, 12),
   ]);
+
+  const queryError = marketResult.error ?? productResult.error;
+  if (queryError) throw new Error("관련 항목을 불러오지 못했습니다.", { cause: queryError });
 
   const marketCandidates: CandidateItem[] = (
     (marketResult.data ?? []) as MarketPreview[]
@@ -592,7 +599,7 @@ export async function getRelatedSideItems({
     })
     .filter((candidate) => matchesGallery(candidate, gallery));
 
-  const productCandidates: CandidateItem[] = ((productResult.data ?? []) as any[])
+  const productCandidates: CandidateItem[] = ((productResult.data ?? []) as ProductDbRow[])
     .map((row): Product => productFromDbRow(row))
     .filter((product: Product) => {
       return (

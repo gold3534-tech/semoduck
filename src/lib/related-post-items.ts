@@ -1,6 +1,7 @@
 import type { PostType } from "@/types/domain";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { toPostgrestSearchTerm } from "@/shared/utils/search";
 
-type SupabaseClient = any;
 
 type GoodsSourceInput = {
   id: string;
@@ -283,6 +284,8 @@ function buildSearchContext(source: GoodsSourceInput) {
 function buildIlikeFilters(fields: string[], keywords: string[]) {
   return keywords
     .slice(0, 8)
+    .map(toPostgrestSearchTerm)
+    .filter(Boolean)
     .flatMap((keyword) => fields.map((field) => `${field}.ilike.%${keyword}%`));
 }
 
@@ -490,7 +493,9 @@ export async function getRelatedPostsForGoods({
         .from("galleries")
         .select("id,name,slug")
         .in("slug", inferredGallerySlugs)
-    : { data: [] };
+    : { data: [], error: null };
+
+  if (galleryResult.error) throw new Error("관련 갤러리를 불러오지 못했습니다.", { cause: galleryResult.error });
 
   const galleryRows = (galleryResult.data ?? []) as GalleryRow[];
   const galleryIds = galleryRows.map((gallery) => gallery.id);
@@ -516,6 +521,8 @@ export async function getRelatedPostsForGoods({
 
   let postResult = await query;
 
+  if (postResult.error) throw new Error("관련 게시글을 불러오지 못했습니다.", { cause: postResult.error });
+
   if ((!postResult.data || postResult.data.length === 0) && galleryIds.length > 0) {
     postResult = await supabase
       .from("posts")
@@ -526,6 +533,7 @@ export async function getRelatedPostsForGoods({
       .in("gallery_id", galleryIds)
       .order("like_count", { ascending: false })
       .limit(40);
+    if (postResult.error) throw new Error("관련 게시글을 불러오지 못했습니다.", { cause: postResult.error });
   }
 
   const rawPosts = (postResult.data ?? []) as PostRow[];
@@ -536,7 +544,9 @@ export async function getRelatedPostsForGoods({
         .from("post_tags")
         .select("post_id,tags(name)")
         .in("post_id", postIds)
-    : { data: [] };
+    : { data: [], error: null };
+
+  if (tagResult.error) throw new Error("게시글 태그를 불러오지 못했습니다.", { cause: tagResult.error });
 
   const tagRows = (tagResult.data ?? []) as PostTagRow[];
 

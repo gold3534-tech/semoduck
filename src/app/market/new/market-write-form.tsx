@@ -38,6 +38,7 @@ export function MarketWriteForm({ galleries }: { galleries: GalleryOption[] }) {
   const [price, setPrice] = useState("0");
   const [region, setRegion] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [imageAssetId, setImageAssetId] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState<"submit" | "image" | null>(null);
 
@@ -48,13 +49,14 @@ export function MarketWriteForm({ galleries }: { galleries: GalleryOption[] }) {
     form.set("file", file);
     form.set("bucket", "market-images");
     const response = await fetch("/api/uploads", { method: "POST", body: form });
-    const data = await readJsonOrError<{ url?: string; error?: string }>(response);
+    const data = await readJsonOrError<{ id?: string; url?: string; error?: string }>(response);
     setLoading(null);
     if (!response.ok || !data.url) {
       setMessage(data.error ?? "이미지 업로드에 실패했습니다.");
       return;
     }
     setImageUrl(data.url);
+    setImageAssetId(data.id ?? "");
   }
 
   async function submitMarketItem() {
@@ -71,7 +73,8 @@ export function MarketWriteForm({ galleries }: { galleries: GalleryOption[] }) {
           description,
           price: Number(price || 0),
           region,
-          imageUrl
+          imageUrl,
+          imageAssetId
         })
       });
       if (response.status === 401) {

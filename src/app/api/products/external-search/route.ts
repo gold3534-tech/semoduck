@@ -3,6 +3,7 @@ import { searchNaverShopping, type NormalizedExternalOffer } from "@/lib/externa
 import { searchOfficialProductsWithOpenSearch } from "@/lib/external/opensearch-official-products";
 import { productFromDbRow, productSelect } from "@/lib/product-recommendations";
 import { createDataSupabaseClient } from "@/lib/supabase/data";
+import { getOrCreateExternalLinkHrefs } from "@/server/db/external-links";
 
 const synonymGroups = [
   ["롤", "리그오브레전드", "리그 오브 레전드", "League of Legends", "League of Legend", "LoL", "라이엇 스토어", "라이엇스토어"],
@@ -181,12 +182,17 @@ export async function GET(request: Request) {
       return true;
     })
     .slice(0, requestedDisplay);
+  const shortHrefs = await getOrCreateExternalLinkHrefs(items.map((item) => item.url));
+  const itemsWithShortLinks = items.map((item) => ({
+    ...item,
+    url: shortHrefs.get(item.url) ?? item.url,
+  }));
 
   return NextResponse.json({
     query: first?.query ?? query,
     usedMock: pages.some((page) => page.usedMock),
     error: pages.find((page) => page.error)?.error ?? null,
-    total: first?.total ?? items.length,
-    items
+    total: first?.total ?? itemsWithShortLinks.length,
+    items: itemsWithShortLinks
   });
 }

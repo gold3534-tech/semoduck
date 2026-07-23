@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { LoginForm } from "@/app/login/login-form";
+import { appAsset } from "@/lib/app-assets";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export default async function LoginPage() {
@@ -17,7 +18,7 @@ export default async function LoginPage() {
   return (
     <div className="fixed inset-0 z-40 h-dvh w-screen overflow-y-auto overflow-x-hidden bg-[#fff9ff]">
       <Image
-        src="/semoduck-auth-bg.png"
+        src={appAsset("/semoduck-auth-bg.png")}
         alt=""
         fill
         priority
@@ -39,7 +40,7 @@ export default async function LoginPage() {
         <div className="w-full max-w-md -translate-y-4">
           <div className="text-center">
             <Image
-              src="/semoduck-logo.png"
+              src={appAsset("/semoduck-logo.png")}
               alt="세모덕"
               width={260}
               height={100}

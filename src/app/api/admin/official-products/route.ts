@@ -5,6 +5,7 @@ import { officialProductCandidates, officialProductCandidatesForGallery } from "
 import { collectOfficialShopCandidates } from "@/lib/official-shop-collector";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getOrCreateExternalLink } from "@/server/db/external-links";
 
 const importSchema = z.object({
   key: z.string().min(1).optional(),
@@ -86,6 +87,7 @@ export async function POST(request: Request) {
 
   const existingOffer = await session.admin.from("product_offers").select("id").eq("product_id", product.id).eq("url", candidate.url).maybeSingle();
   if (!existingOffer.data) {
+    const externalLink = await getOrCreateExternalLink(candidate.url);
     const offer = await session.admin.from("product_offers").insert({
       product_id: product.id,
       source: candidate.source,
@@ -97,6 +99,7 @@ export async function POST(request: Request) {
       is_used: false,
       special_benefit: candidate.availabilityLabel ?? null,
       url: candidate.url,
+      external_link_id: externalLink.id,
       last_checked_at: new Date().toISOString()
     });
 

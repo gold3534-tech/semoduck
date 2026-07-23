@@ -3,6 +3,8 @@ import { z } from "zod";
 import { isAdminEmail } from "@/lib/auth";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { invalidateGoodsData } from "@/server/cache/invalidation";
+import { getOrCreateExternalLink } from "@/server/db/external-links";
 
 const schema = z.object({
   title: z.string().min(2),
@@ -30,6 +32,7 @@ export async function POST(request: Request) {
   }
 
   const body = schema.parse(await request.json());
+  const externalLink = await getOrCreateExternalLink(body.offer.url);
   const admin = createAdminSupabaseClient();
   const { data: product, error } = await admin
     .from("products")
@@ -60,6 +63,7 @@ export async function POST(request: Request) {
     is_used: false,
     special_benefit: body.offer.specialBenefit || null,
     url: body.offer.url,
+    external_link_id: externalLink.id,
     last_checked_at: new Date().toISOString()
   });
 
@@ -67,5 +71,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: offer.error.message }, { status: 500 });
   }
 
+  invalidateGoodsData(product.id);
   return NextResponse.json({ id: product.id });
 }

@@ -110,7 +110,8 @@ COUPANG_PARTNER_ID=
 1. Supabase 프로젝트를 생성합니다.
 2. Authentication > Providers에서 Google provider를 켭니다.
 3. Redirect URL에 `http://localhost:3000/auth/callback`을 추가합니다.
-4. SQL Editor에서 `supabase/schema.sql`, `supabase/seed.sql`을 순서대로 실행합니다.
+4. 새 프로젝트는 SQL Editor에서 `supabase/schema.sql`, `supabase/seed.sql`을 순서대로 실행합니다.
+   기존 프로젝트는 추가로 `supabase/comment-count-trigger.sql`을 한 번 실행해 댓글 집계를 원자적으로 전환합니다.
 5. Supabase URL과 anon key를 `.env.local`에 입력합니다.
 
 ## 데모 계정 생성

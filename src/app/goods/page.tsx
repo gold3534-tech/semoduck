@@ -67,13 +67,18 @@ function productFromExternal(item: Awaited<ReturnType<typeof searchNaverShopping
 
 async function getUserInterests() {
   const authClient = await createServerSupabaseClient();
-  const { data: auth } = (await authClient?.auth.getUser()) ?? { data: { user: null } };
+  const { data: auth, error: authError } = await authClient.auth.getUser();
+  if (authError && authError.name !== "AuthSessionMissingError") {
+    throw new Error("로그인 상태를 확인하지 못했습니다.", { cause: authError });
+  }
   if (!auth.user) return { interests: [], isLoggedIn: false };
 
   const supabase = createDataSupabaseClient();
-  const { data } = await supabase.from("user_interests").select("interests(name)").eq("user_id", auth.user.id);
-  const interests = (data ?? [])
-    .map((row: any) => {
+  const { data, error } = await supabase.from("user_interests").select("interests(name)").eq("user_id", auth.user.id);
+  if (error) throw new Error("관심사를 불러오지 못했습니다.", { cause: error });
+  const interests = ((data ?? []) as Array<{
+    interests: { name?: string | null } | Array<{ name?: string | null }> | null;
+  }>).map((row) => {
       const interest = Array.isArray(row.interests) ? row.interests[0] : row.interests;
       return interest?.name as string | undefined;
     })
@@ -157,7 +162,7 @@ async function withTimeout<T>(work: Promise<T>, fallback: T, timeoutMs = 1500) {
 async function getLocalProducts(interest: string) {
   const supabase = createDataSupabaseClient();
   const filters = termsForInterest(interest).flatMap((term) => [`title.ilike.%${term}%`, `brand.ilike.%${term}%`]);
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("products")
     .select(productSelect)
     .or(filters.join(","))
@@ -165,7 +170,9 @@ async function getLocalProducts(interest: string) {
     .order("created_at", { ascending: false })
     .limit(80);
 
-  return (data ?? [])
+  if (error) throw new Error("추천 굿즈를 불러오지 못했습니다.", { cause: error });
+
+  return data
     .map(productFromDbRow)
     .filter((product) => product.offers.length > 0 && product.image && product.image !== "/placeholder-goods.svg")
     .filter((product) => isRelevantProduct(product, interest))

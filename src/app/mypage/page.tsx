@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bookmark, Edit3, Heart, HeartHandshake, Loader2, MessageCircle, PenLine, Star, Trash2, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SafeImage } from "@/components/safe-image";
 import { formatDateTime, postTypeLabel, tradeStatusLabel, tradeTypeLabel, tradeValueLabel } from "@/lib/format";
+import { appAsset } from "@/lib/app-assets";
 
 type Profile = { email: string; nickname: string; role: "admin" | "user" | "guest" };
 type LinkedPost = {
@@ -219,7 +220,7 @@ export default function MyPage() {
 
     setFavoriteMarkets(markets);
   }
-  async function load() {
+  const load = useCallback(async () => {
     const response = await fetch("/api/me/activity", { cache: "no-store" });
     if (response.status === 401) {
       router.replace("/login?next=/mypage");
@@ -236,7 +237,7 @@ export default function MyPage() {
     setActivity(data);
     setSelectedInterests(data.interests);
     setNicknameDraft(data.profile.nickname);
-  }
+  }, [router]);
 
   useEffect(() => {
     setActiveTab(normalizeTab(new URLSearchParams(window.location.search).get("tab")));
@@ -253,7 +254,7 @@ export default function MyPage() {
       window.removeEventListener("semoduck:liked-products-changed", loadLikedGoods);
       window.removeEventListener("semoduck:favorite-market-changed", loadFavoriteMarkets);
     };
-  }, []);
+  }, [load]);
 
   const stats: Array<[string, number, LucideIcon]> = useMemo(
     () =>
@@ -336,7 +337,7 @@ export default function MyPage() {
           ))}
         </nav>
         <div className="mt-10 hidden lg:block">
-          <Image src="/semoduck-profile-duck.png" alt="" width={150} height={150} className="mx-auto opacity-80" />
+          <Image src={appAsset("/semoduck-profile-duck.webp")} alt="" width={150} height={150} className="mx-auto opacity-80" />
         </div>
       </aside>
 
@@ -344,7 +345,7 @@ export default function MyPage() {
         <Card className="relative overflow-hidden rounded-[1.5rem] border border-[#ead0f4] bg-white/84 p-4 shadow-[0_12px_34px_rgba(126,80,178,0.06)]">
           <div className="grid gap-4 lg:grid-cols-[8.5rem_1fr_auto] lg:items-start">
             <div className="relative mx-auto grid h-28 w-28 place-items-center overflow-hidden rounded-full bg-[#fff0f6] ring-4 ring-[#ffe4f0] lg:mx-0">
-              <Image src="/semoduck-profile-duck.png" alt="" width={96} height={96} className="h-24 w-24 object-contain" />
+              <Image src={appAsset("/semoduck-profile-duck.webp")} alt="" width={96} height={96} className="h-24 w-24 object-contain" />
               <span className="absolute bottom-2 right-2 grid h-7 w-7 place-items-center rounded-full bg-white text-[#ff6f9b] ring-1 ring-[#f4dbe7]">
                 <Heart size={15} className="fill-current" />
               </span>

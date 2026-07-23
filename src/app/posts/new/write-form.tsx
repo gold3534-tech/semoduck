@@ -2,7 +2,8 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { HelpCircle, ImageIcon, Info, Loader2, PenLine, Send, Sparkles, Upload } from "lucide-react";
+import { HelpCircle, ImageIcon, Info, Loader2, PenLine, Send, Upload } from "lucide-react";
+import { SafeImage } from "@/components/safe-image";
 import { UploadedImagePreview } from "@/components/uploaded-image-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -49,6 +50,7 @@ export function WriteForm({ galleries, recommendations }: { galleries: GalleryOp
   const [content, setContent] = useState("");
   const [tagText, setTagText] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [imageAssetId, setImageAssetId] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState<"submit" | "image" | "ai" | null>(null);
 
@@ -67,7 +69,7 @@ export function WriteForm({ galleries, recommendations }: { galleries: GalleryOp
       const response = await fetch("/api/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gallerySlug, postType, title, content, tags, imageUrl })
+        body: JSON.stringify({ gallerySlug, postType, title, content, tags, imageUrl, imageAssetId })
       });
       if (response.status === 401) {
         router.push("/login?next=/posts/new");
@@ -95,44 +97,14 @@ export function WriteForm({ galleries, recommendations }: { galleries: GalleryOp
     form.set("file", file);
     form.set("bucket", "post-images");
     const response = await fetch("/api/uploads", { method: "POST", body: form });
-    const data = await readJsonOrError<{ url?: string; error?: string }>(response);
+    const data = await readJsonOrError<{ id?: string; url?: string; error?: string }>(response);
     setLoading(null);
     if (!response.ok || !data.url) {
       setMessage(data.error ?? "이미지 업로드에 실패했습니다.");
       return;
     }
     setImageUrl(data.url);
-  }
-
-  async function suggestTags() {
-    setLoading("ai");
-    setMessage("");
-    try {
-      const response = await fetch("/api/ai/extract-tags", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, content })
-      });
-      const data = await readJsonOrError<{ tags?: string[]; product_keywords?: string[]; error?: string }>(response);
-      if (!response.ok) {
-        setMessage(data.error ?? "AI 태그 추천에 실패했습니다.");
-        return;
-      }
-      const nextTags = [...(data.tags ?? []), ...(data.product_keywords ?? [])]
-        .map((tag) => tag.trim().replace(/^#/, ""))
-        .filter(Boolean)
-        .slice(0, 8);
-      if (nextTags.length) {
-        setTagText(nextTags.join(", "));
-        setMessage("AI가 태그와 굿즈 키워드를 추천했습니다.");
-      } else {
-        setMessage("추천할 태그를 찾지 못했습니다. 제목과 본문을 조금 더 적어주세요.");
-      }
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "AI 태그 추천에 실패했습니다.");
-    } finally {
-      setLoading(null);
-    }
+    setImageAssetId(data.id ?? "");
   }
 
   return (
@@ -173,12 +145,6 @@ export function WriteForm({ galleries, recommendations }: { galleries: GalleryOp
           태그
           <input value={tagText} onChange={(event) => setTagText(event.target.value)} className="min-h-10 rounded-2xl border border-[#ead8f4] px-3 text-sm outline-none focus:border-[#b984e7]" placeholder="쿠로미, 키링, 후기처럼 쉼표로 구분" />
         </label>
-        <div className="flex justify-end">
-          {/* <Button type="button" variant="secondary" onClick={suggestTags} disabled={loading !== null || (!title && !content)} className="min-h-9 rounded-xl px-3 py-1.5 text-xs">
-            {loading === "ai" ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
-            AI 태그 추천 하하 죽어라 개같은 코드
-          </Button> */}
-        </div>
         <label className="flex min-h-20 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#b984e7] bg-[#fbf4ff] p-4 text-center text-sm font-bold text-slate-500 hover:border-[#ff6f9b]">
           {loading === "image" ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />}
           {imageUrl ? "이미지 업로드 완료" : "게시글 이미지 업로드"}
@@ -212,7 +178,7 @@ export function WriteForm({ galleries, recommendations }: { galleries: GalleryOp
             {recommendedGoods.map((product) => (
               <div key={product.id} className="grid grid-cols-[3.75rem_1fr] gap-2 rounded-2xl bg-white p-2 ring-1 ring-[#f1dbe8]">
                 <div className="relative aspect-square overflow-hidden rounded-xl bg-[#f7f2fb]">
-                  {product.image ? <img src={product.image} alt="" className="h-full w-full object-cover" /> : null}
+                  {product.image ? <SafeImage src={product.image} alt={product.title} kind="product" className="h-full w-full object-cover" /> : null}
                 </div>
                 <div className="min-w-0">
                   <Badge tone="mint">{product.isOfficialProduct ? "공식" : product.category}</Badge>

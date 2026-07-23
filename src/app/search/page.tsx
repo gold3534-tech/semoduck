@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { formatDateTime, formatPrice, tradeStatusLabel, tradeTypeLabel, tradeValueLabel } from "@/lib/format";
 import { searchNaverShopping } from "@/lib/external/naver-shopping";
 import { createDataSupabaseClient } from "@/lib/supabase/data";
+import { searchQuerySchema, toPostgrestSearchTerm } from "@/shared/utils/search";
 
 export const dynamic = "force-dynamic";
 
@@ -19,23 +20,30 @@ function marketFilter(keyword: string) {
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const params = await searchParams;
-  const keyword = (params.q ?? "").trim();
+  const rawKeyword = params.q ?? "";
+  const parsedQuery = params.q === undefined ? null : searchQuerySchema.safeParse(rawKeyword);
+  const keyword = parsedQuery?.success ? parsedQuery.data : "";
+  const searchError = parsedQuery && !parsedQuery.success ? parsedQuery.error.issues[0]?.message : null;
+  const databaseTerm = keyword ? toPostgrestSearchTerm(keyword) : "";
   const supabase = createDataSupabaseClient();
 
-  const [galleriesResult, marketResult, goodsResult] = keyword
+  const [galleriesResult, marketResult, goodsResult] = databaseTerm
     ? await Promise.all([
-        supabase.from("galleries").select("id,name,slug,description,category,thumbnail_url,follower_count,post_count").or(queryFilter(keyword)).order("follower_count", { ascending: false }).limit(6),
+        supabase.from("galleries").select("id,name,slug,description,category,thumbnail_url,follower_count,post_count").or(queryFilter(databaseTerm)).order("follower_count", { ascending: false }).limit(6),
         supabase
           .from("market_items")
           .select("id,title,description,trade_type,status,price,region,image_url,created_at,galleries(name,slug)")
           .in("status", ["active", "reserved", "completed"])
           .neq("trade_type", "transfer")
-          .or(marketFilter(keyword))
+          .or(marketFilter(databaseTerm))
           .order("created_at", { ascending: false })
           .limit(6),
         searchNaverShopping(keyword, 8)
       ])
     : [null, null, { items: [], error: null }];
+
+  const queryError = galleriesResult?.error ?? marketResult?.error;
+  if (queryError) throw new Error("검색 결과를 불러오지 못했습니다.", { cause: queryError });
 
   const galleries = galleriesResult?.data ?? [];
   const marketItems = (marketResult?.data ?? []).map((item) => ({ ...item, galleries: Array.isArray(item.galleries) ? item.galleries[0] : item.galleries }));
@@ -50,9 +58,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <p className="text-sm font-black text-[#ff6f9b]">통합검색</p>
         <h1 className="mt-2 text-3xl font-black text-[#3a285f] md:text-4xl">{keyword ? `"${keyword}" 검색 결과` : "검색어를 입력해 주세요"}</h1>
         <p className="mt-3 text-sm font-bold text-[#70657f]">갤러리, 유저거래, 굿즈 링크를 한 번에 찾아볼 수 있어요.</p>
+        {searchError ? <p className="mt-3 text-sm font-bold text-red-600">{searchError}</p> : null}
         <form action="/search" className="mt-6 flex min-h-14 max-w-3xl items-center gap-3 rounded-full border-2 border-[#e5c9ef] bg-white px-5 py-2 shadow-[0_14px_40px_rgba(163,108,224,0.12)] focus-within:border-[#a36ce0]">
           <Search size={20} className="shrink-0 text-[#8b61c8]" />
-          <input name="q" defaultValue={keyword} className="min-w-0 flex-1 bg-transparent font-bold outline-none placeholder:text-slate-400" placeholder="갤러리, 유저거래, 굿즈 통합검색" />
+          <input name="q" defaultValue={rawKeyword.slice(0, 100)} minLength={1} maxLength={100} required className="min-w-0 flex-1 bg-transparent font-bold outline-none placeholder:text-slate-400" placeholder="갤러리, 유저거래, 굿즈 통합검색" />
           <button className="shrink-0 whitespace-nowrap rounded-2xl bg-[#3a285f] px-6 py-3 text-sm font-black text-white">검색</button>
         </form>
       </section>

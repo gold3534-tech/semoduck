@@ -7,6 +7,7 @@ import {
   Search,
 } from "lucide-react";
 import { SafeImage } from "@/components/safe-image";
+import { appAsset } from "@/lib/app-assets";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
@@ -104,7 +105,7 @@ export default async function SellerMarketPage({
         <div className="grid gap-4 md:grid-cols-[6rem_1fr_auto] md:items-center">
           <div className="grid h-24 w-24 place-items-center overflow-hidden rounded-full bg-[#fbf4ff] ring-4 ring-[#ffe4f0]">
             <SafeImage
-              src={seller?.profile_image ?? "/semoduck-profile-duck.png"}
+              src={seller?.profile_image ?? appAsset("/semoduck-profile-duck.webp")}
               alt=""
               kind="profile"
               className="h-full w-full object-contain"

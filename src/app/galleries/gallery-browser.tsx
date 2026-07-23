@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Gamepad2, Grid3X3, MonitorPlay, Search, Sparkles, Star, Tv, Users } from "lucide-react";
-import { GalleryCard } from "@/components/gallery-card";
-import { SafeImage } from "@/components/safe-image";
+import { GalleryCard, type Gallery } from "@/entities/gallery";
 import { Card } from "@/components/ui/card";
-import type { Gallery } from "@/types/domain";
+import { appAsset } from "@/lib/app-assets";
 
 const categories = ["전체", "캐릭터", "게임", "애니", "웹툰", "아이돌", "버튜버"];
 const categoryIcons = [Grid3X3, Star, Gamepad2, Tv, MonitorPlay, Sparkles, Users];
@@ -125,11 +125,12 @@ export function GalleryBrowser({ galleries }: { galleries: Gallery[] }) {
 
       <div className="space-y-4">
         <section className="relative h-[240px] overflow-hidden rounded-2xl border border-[#ead0f4] bg-[#fbf4ff] shadow-[0_10px_26px_rgba(126,80,178,0.05)]">
-          <SafeImage
-            src="/semoduck-gallery-hero.png"
+          <Image
+            src={appAsset("/semoduck-gallery-hero.png")}
             alt=""
-            kind="banner"
-            loading="eager"
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 52rem"
             className="absolute inset-0 h-full w-full scale-[1.08] object-cover object-center"
           />
 

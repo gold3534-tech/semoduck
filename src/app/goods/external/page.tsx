@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { extractPostKeywords } from "@/lib/ai";
 import { formatPrice } from "@/lib/format";
+import { appAsset } from "@/lib/app-assets";
 import { extractRelevantTokens, sortByRelevance } from "@/lib/relevance";
 import { createDataSupabaseClient } from "@/lib/supabase/data";
 
@@ -76,7 +77,7 @@ export default async function ExternalGoodsDetailPage({ searchParams }: { search
 
               <div className="rounded-2xl border border-[#efd7e7] bg-[#fbf4ff] p-3">
                 <div className="flex items-center gap-3">
-                  <Image src="/semoduck-profile-duck.png" alt="" width={64} height={64} className="rounded-2xl" />
+                  <Image src={appAsset("/semoduck-profile-duck.webp")} alt="" width={64} height={64} className="rounded-2xl" />
                   <div className="min-w-0 flex-1">
                     <p className="font-black text-[#3a285f]">{mallName}</p>
                     <p className="mt-1 text-xs font-bold text-slate-500">판매처 페이지에서 가격, 옵션, 배송 정보를 최종 확인하세요.</p>

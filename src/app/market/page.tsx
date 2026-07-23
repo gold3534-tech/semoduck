@@ -1,6 +1,7 @@
 import Image from "next/image";
-import { MarketBoard } from "@/app/market/market-board";
+import { MarketBoard, type MarketItem } from "@/app/market/market-board";
 import { isAdminEmail } from "@/lib/auth";
+import { appAsset } from "@/lib/app-assets";
 import { createDataSupabaseClient } from "@/lib/supabase/data";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type { Gallery } from "@/types/domain";
@@ -10,7 +11,10 @@ export const dynamic = "force-dynamic";
 async function getData() {
   const supabase = createDataSupabaseClient();
   const authClient = await createServerSupabaseClient();
-  const { data: auth } = (await authClient?.auth.getUser()) ?? { data: { user: null } };
+  const { data: auth, error: authError } = await authClient.auth.getUser();
+  if (authError && authError.name !== "AuthSessionMissingError") {
+    throw new Error("로그인 상태를 확인하지 못했습니다.", { cause: authError });
+  }
   const currentUserId = auth.user?.id ?? null;
   const isAdmin = isAdminEmail(auth.user?.email);
 
@@ -24,7 +28,10 @@ async function getData() {
     supabase.from("galleries").select("id,name,slug,description,category,thumbnail_url,follower_count,post_count").order("name")
   ]);
 
-  const items = (itemsResult.data ?? []).map((item) => ({
+  const queryError = itemsResult.error ?? galleriesResult.error;
+  if (queryError) throw new Error("거래 게시판을 불러오지 못했습니다.", { cause: queryError });
+
+  const items: MarketItem[] = (itemsResult.data ?? []).map((item) => ({
     ...item,
     profiles: Array.isArray(item.profiles) ? item.profiles[0] ?? null : item.profiles,
     galleries: Array.isArray(item.galleries) ? item.galleries[0] ?? null : item.galleries
@@ -50,7 +57,7 @@ export default async function MarketPage() {
     <div className="space-y-4">
       <section className="relative min-h-[10rem] overflow-hidden rounded-2xl border border-[#ead0f4] bg-white/82 p-5 shadow-[0_10px_26px_rgba(126,80,178,0.05)] md:min-h-[11.5rem] md:p-6">
         <Image
-          src="/semoduck-market-hero.png"
+          src={appAsset("/semoduck-market-hero.png")}
           alt=""
           fill
           priority
@@ -64,7 +71,7 @@ export default async function MarketPage() {
           <p className="mt-2 text-sm font-bold leading-6 text-[#44385a]">판매, 교환, 나눔으로 덕질템을 나누는 내부 게시판입니다.</p>
         </div>
       </section>
-      <MarketBoard initialItems={items as any} galleries={galleries} currentUserId={currentUserId} isAdmin={isAdmin} />
+      <MarketBoard initialItems={items} galleries={galleries} currentUserId={currentUserId} isAdmin={isAdmin} />
     </div>
   );
 }

@@ -13,6 +13,7 @@ import { officialSourceForGallery } from "@/lib/official-sources";
 import { productFromDbRow, productSelect } from "@/lib/product-recommendations";
 import { createDataSupabaseClient } from "@/lib/supabase/data";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getGalleryBySlug } from "@/server/db/galleries";
 import type { Product } from "@/types/domain";
 
 export const dynamic = "force-dynamic";
@@ -81,13 +82,31 @@ export default async function GalleryDetailPage({ params }: { params: Promise<{ 
 
   const supabase = createDataSupabaseClient();
   const authClient = await createServerSupabaseClient();
-  const { data: auth } = (await authClient?.auth.getUser()) ?? { data: { user: null } };
-  const { data: gallery } = await supabase.from("galleries").select("id,name,slug,description,category,follower_count,post_count").eq("slug", slug).single();
+  const { data: auth, error: authError } = await authClient.auth.getUser();
+  if (authError && authError.name !== "AuthSessionMissingError") {
+    throw new Error("로그인 상태를 확인하지 못했습니다.", { cause: authError });
+  }
+  const gallery = await getGalleryBySlug(slug);
   if (!gallery) notFound();
-  const { data: follow } = auth.user
-    ? await supabase.from("gallery_follows").select("id").eq("gallery_id", gallery.id).eq("user_id", auth.user.id).maybeSingle()
-    : { data: null };
-  const { data: dbOfficialSource } = await supabase.from("gallery_official_sources").select("official_site_url,official_shop_url,shop_label,notes").eq("gallery_id", gallery.id).maybeSingle();
+  const goodsTargetCount = Math.min(10, Math.max(5, Math.ceil(Number(gallery.post_count ?? 0) / 100)));
+  const goodsTerms = termsForGallery(gallery);
+  const goodsFilters = goodsTerms.flatMap((term) => [`title.ilike.%${term}%`, `brand.ilike.%${term}%`, `description.ilike.%${term}%`]);
+  const [followResult, officialSourceResult, postsResult, goodsResult] = await Promise.all([
+    auth.user
+      ? supabase.from("gallery_follows").select("id").eq("gallery_id", gallery.id).eq("user_id", auth.user.id).maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+    supabase.from("gallery_official_sources").select("official_site_url,official_shop_url,shop_label,notes").eq("gallery_id", gallery.id).maybeSingle(),
+    supabase.from("posts").select("id,title,content,post_type,like_count,comment_count,bookmark_count,created_at,profiles(nickname,email)").eq("gallery_id", gallery.id).eq("is_deleted", false).order("created_at", { ascending: false }).limit(20),
+    goodsFilters.length
+      ? supabase.from("products").select(productSelect).or(goodsFilters.join(",")).order("is_official_product", { ascending: false }).order("created_at", { ascending: false }).limit(80)
+      : Promise.resolve({ data: [], error: null })
+  ]);
+  const queryError = followResult.error ?? officialSourceResult.error ?? postsResult.error ?? goodsResult.error;
+  if (queryError) throw new Error("갤러리 상세 정보를 불러오지 못했습니다.", { cause: queryError });
+
+  const follow = followResult.data;
+  const dbOfficialSource = officialSourceResult.data;
+  const posts = postsResult.data ?? [];
   const fallbackOfficialSource = officialSourceForGallery(gallery.slug);
   const officialSource = dbOfficialSource
     ? {
@@ -97,15 +116,8 @@ export default async function GalleryDetailPage({ params }: { params: Promise<{ 
         notes: dbOfficialSource.notes ?? undefined
       }
     : fallbackOfficialSource;
-  const { data: posts } = await supabase.from("posts").select("id,title,content,post_type,like_count,comment_count,bookmark_count,created_at,profiles(nickname,email)").eq("gallery_id", gallery.id).eq("is_deleted", false).order("created_at", { ascending: false }).limit(20);
-  const gallerySummary = await summarizeGallery((posts ?? []).map((post) => `${post.title}\n${post.content}`).join("\n\n"));
-  const goodsTargetCount = Math.min(10, Math.max(5, Math.ceil(Number(gallery.post_count ?? 0) / 100)));
-  const goodsTerms = termsForGallery(gallery);
-  const goodsFilters = goodsTerms.flatMap((term) => [`title.ilike.%${term}%`, `brand.ilike.%${term}%`, `description.ilike.%${term}%`]);
-  const { data: goodsRows } = goodsFilters.length
-    ? await supabase.from("products").select(productSelect).or(goodsFilters.join(",")).order("is_official_product", { ascending: false }).order("created_at", { ascending: false }).limit(80)
-    : { data: [] };
-  const localGoods = (goodsRows ?? [])
+  const gallerySummary = await summarizeGallery(posts.map((post) => `${post.title}\n${post.content}`).join("\n\n"));
+  const localGoods = (goodsResult.data ?? [])
     .map(productFromDbRow)
     .filter((product) => product.offers.length)
     .map((product) => ({ product, score: scoreProductForTerms(product, goodsTerms) }))

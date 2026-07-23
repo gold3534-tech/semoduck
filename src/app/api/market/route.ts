@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { createDataSupabaseClient } from "@/lib/supabase/data";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { invalidateMarketData } from "@/server/cache/invalidation";
+import { getOwnedMediaAsset, linkMediaAsset } from "@/server/db/media-assets";
 
 const createSchema = z.object({
   gallerySlug: z.string().min(1),
@@ -10,12 +13,13 @@ const createSchema = z.object({
   description: z.string().min(2),
   price: z.coerce.number().int().min(0).default(0),
   region: z.string().optional().default(""),
-  imageUrl: z.string().optional().default("")
+  imageUrl: z.string().optional().default(""),
+  imageAssetId: z.string().uuid().optional().or(z.literal(""))
 });
 
 export async function GET() {
-  const admin = createAdminSupabaseClient();
-  const { data, error } = await admin
+  const supabase = createDataSupabaseClient();
+  const { data, error } = await supabase
     .from("market_items")
     .select("id,title,description,trade_type,status,price,region,image_url,created_at,profiles(nickname),galleries(name,slug)")
     .in("status", ["active", "reserved", "completed"])
@@ -23,7 +27,7 @@ export async function GET() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: "거래 목록을 불러오지 못했습니다." }, { status: 500 });
   }
 
   return NextResponse.json({
@@ -58,6 +62,7 @@ export async function POST(request: Request) {
 
   const body = parsed.data;
   const admin = createAdminSupabaseClient();
+  const mediaAsset = await getOwnedMediaAsset(body.imageAssetId, user.id);
   const { data: gallery } = await admin.from("galleries").select("id").eq("slug", body.gallerySlug).single();
 
   if (!gallery) {
@@ -74,7 +79,8 @@ export async function POST(request: Request) {
       description: body.description,
       price: body.price,
       region: body.region,
-      image_url: body.imageUrl || null,
+      image_url: (mediaAsset?.public_url ?? body.imageUrl) || null,
+      image_asset_id: mediaAsset?.id ?? null,
       status: "active"
     })
     .select("id")
@@ -84,5 +90,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  await linkMediaAsset(mediaAsset?.id, "market_item", data.id);
+
+  invalidateMarketData(data.id);
   return NextResponse.json({ id: data.id });
 }

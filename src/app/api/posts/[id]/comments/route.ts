@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { invalidatePostData } from "@/server/cache/invalidation";
 
 const schema = z.object({
   content: z.string().trim().min(1, "댓글 내용을 입력해 주세요.")
@@ -82,38 +83,7 @@ export async function POST(
       );
     }
 
-    const { error: rpcError } = await supabase.rpc(
-      "increment_post_comment_count",
-      {
-        target_post_id: id
-      }
-    );
-
-    if (rpcError) {
-      const { data: currentPost, error: currentError } = await supabase
-        .from("posts")
-        .select("comment_count")
-        .eq("id", id)
-        .single();
-
-      if (!currentError) {
-        const { error: updateError } = await supabase
-          .from("posts")
-          .update({
-            comment_count: Number(currentPost?.comment_count ?? 0) + 1,
-            updated_at: new Date().toISOString()
-          })
-          .eq("id", id);
-
-        if (updateError) {
-          return NextResponse.json(
-            { error: updateError.message },
-            { status: 500 }
-          );
-        }
-      }
-    }
-
+    invalidatePostData(id);
     return NextResponse.json({ comment });
   } catch (error) {
     return NextResponse.json(

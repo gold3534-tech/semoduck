@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { invalidatePostData } from "@/server/cache/invalidation";
+import { getOwnedMediaAsset, linkMediaAsset } from "@/server/db/media-assets";
 
 const createPostSchema = z.object({
   gallerySlug: z.string().min(1),
@@ -9,7 +11,8 @@ const createPostSchema = z.object({
   title: z.string().min(2),
   content: z.string().min(2),
   tags: z.array(z.string()).default([]),
-  imageUrl: z.string().optional().default("")
+  imageUrl: z.string().optional().default(""),
+  imageAssetId: z.string().uuid().optional().or(z.literal(""))
 });
 
 export async function POST(request: Request) {
@@ -42,6 +45,7 @@ export async function POST(request: Request) {
       admin = null;
     }
     const db = admin ?? authClient;
+    const mediaAsset = await getOwnedMediaAsset(body.imageAssetId, user.id);
 
     const { data: gallery, error: galleryError } = await db.from("galleries").select("id").eq("slug", body.gallerySlug).single();
     if (galleryError || !gallery) {
@@ -56,7 +60,8 @@ export async function POST(request: Request) {
         title: body.title,
         content: body.content,
         post_type: body.postType,
-        image_url: body.imageUrl || null,
+        image_url: (mediaAsset?.public_url ?? body.imageUrl) || null,
+        image_asset_id: mediaAsset?.id ?? null,
         like_count: 0,
         comment_count: 0,
         bookmark_count: 0,
@@ -68,6 +73,8 @@ export async function POST(request: Request) {
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
+
+    await linkMediaAsset(mediaAsset?.id, "post", post.id);
 
     if (admin) {
       for (const rawTag of body.tags) {
@@ -81,6 +88,7 @@ export async function POST(request: Request) {
       }
     }
 
+    invalidatePostData(post.id, body.gallerySlug);
     return NextResponse.json({ id: post.id });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "게시글 등록에 실패했습니다." }, { status: 500 });

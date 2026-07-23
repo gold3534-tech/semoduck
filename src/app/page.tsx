@@ -1,6 +1,7 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { unstable_cache } from "next/cache";
 import {
   Heart,
   Search,
@@ -16,14 +17,13 @@ import { SafeImage } from "@/components/safe-image";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { formatDateTime, postTypeLabel, tradeValueLabel } from "@/lib/format";
+import { appAsset } from "@/lib/app-assets";
 import { productFromDbRow, productSelect } from "@/lib/product-recommendations";
 import { createDataSupabaseClient } from "@/lib/supabase/data";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type { Gallery, Post, Product } from "@/types/domain";
 
 export const revalidate = 3600;
-
-const HOME_CACHE_SECONDS = 3600;
 
 type MarketPreview = {
   id: string;
@@ -204,13 +204,6 @@ function marketItemTags(market: MarketPreview) {
   ].filter(Boolean);
 }
 
-let homeBaseCache:
-  | {
-      expiresAt: number;
-      data: Awaited<ReturnType<typeof getHomeBaseDataUncached>>;
-    }
-  | undefined;
-
 async function getHomeBaseDataUncached() {
   const supabase = createDataSupabaseClient();
 
@@ -251,6 +244,9 @@ async function getHomeBaseDataUncached() {
         .limit(60),
     ]);
 
+  const queryError = productsResult.error ?? galleriesResult.error ?? postsResult.error ?? marketResult.error;
+  if (queryError) throw new Error("홈 화면 정보를 불러오지 못했습니다.", { cause: queryError });
+
   return {
     productsResult,
     galleriesResult,
@@ -259,40 +255,29 @@ async function getHomeBaseDataUncached() {
   };
 }
 
-async function getHomeBaseData() {
-  const now = Date.now();
-
-  if (homeBaseCache && homeBaseCache.expiresAt > now) {
-    return homeBaseCache.data;
-  }
-
-  const data = await getHomeBaseDataUncached();
-
-  homeBaseCache = {
-    data,
-    expiresAt: now + HOME_CACHE_SECONDS * 1000,
-  };
-
-  return data;
-}
+const getHomeBaseData = unstable_cache(getHomeBaseDataUncached, ["home-base-data"], {
+  revalidate: 3600,
+  tags: ["home-base"]
+});
 
 async function getHomeData() {
-  const supabase = createDataSupabaseClient();
+  const homeBasePromise = getHomeBaseData();
   const authClient = await createServerSupabaseClient();
 
-  const { data: auth } = (await authClient?.auth.getUser()) ?? {
-    data: { user: null },
-  };
+  const { data: auth } = await authClient.auth.getSession();
 
-  const { data: interestRows } = auth.user
-    ? await supabase
+  const interestResult = auth.session?.user
+    ? await authClient
         .from("user_interests")
         .select("interests(name)")
-        .eq("user_id", auth.user.id)
-    : { data: [] };
+        .eq("user_id", auth.session.user.id)
+        .abortSignal(AbortSignal.timeout(500))
+    : { data: [], error: null };
+  const interestRows = interestResult.error ? [] : interestResult.data;
 
-  const userInterests = (interestRows ?? [])
-    .map((row: any) => {
+  const userInterests = ((interestRows ?? []) as Array<{
+    interests: { name?: string | null } | Array<{ name?: string | null }> | null;
+  }>).map((row) => {
       const interest = Array.isArray(row.interests)
         ? row.interests[0]
         : row.interests;
@@ -308,7 +293,7 @@ async function getHomeData() {
   const directSlugs = buildDirectSlugs(interests);
 
   const { productsResult, galleriesResult, postsResult, marketResult } =
-    await getHomeBaseData();
+    await homeBasePromise;
 
   const rawProducts = (productsResult.data ?? []).map(productFromDbRow);
 
@@ -319,7 +304,7 @@ async function getHomeData() {
       slug: gallery.slug,
       description: gallery.description,
       category: gallery.category,
-      thumbnail: gallery.thumbnail_url ?? "/semoduck-icon.png",
+      thumbnail: gallery.thumbnail_url ?? appAsset("/semoduck-icon.png"),
       followerCount: gallery.follower_count ?? 0,
       postCount: gallery.post_count ?? 0,
       tags: [gallery.category, gallery.slug, gallery.name].filter(Boolean),
@@ -407,7 +392,7 @@ async function getHomeData() {
       commentCount: post.comment_count ?? 0,
       bookmarkCount: post.bookmark_count ?? 0,
       createdAt: formatDateTime(post.created_at),
-      image: "/semoduck-icon.png",
+      image: appAsset("/semoduck-icon.png"),
     };
   });
 
@@ -547,7 +532,7 @@ export default async function HomePage({
     <div className="space-y-3 2xl:space-y-4 min-[1800px]:space-y-5">
       <section className="relative h-[240px] overflow-hidden rounded-[1.5rem] border-2 border-[#e5c7f1] shadow-[0_14px_38px_rgba(126,80,178,0.07)] md:h-[260px] 2xl:h-[280px] min-[1800px]:h-[300px]">
         <Image
-          src="/semoduck-banner-frame.png"
+          src={appAsset("/semoduck-banner-frame.png")}
           alt=""
           fill
           priority

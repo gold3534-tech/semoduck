@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { invalidatePostData } from "@/server/cache/invalidation";
 
 const schema = z.object({
   type: z.enum(["like", "bookmark"])
@@ -84,6 +85,7 @@ export async function POST(
 
     const result = data as TogglePostReactionResult | null;
 
+    invalidatePostData(id);
     return NextResponse.json({
       active: Boolean(result?.is_active),
       count: Number(result?.new_count ?? 0)

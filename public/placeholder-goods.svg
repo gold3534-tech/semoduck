@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+  <title id="title">굿즈 이미지 준비 중</title>
+  <rect width="400" height="400" rx="48" fill="#fbf4ff"/>
+  <path d="M120 150h160l-14 142H134l-14-142Z" fill="#fff" stroke="#b984e7" stroke-width="12"/>
+  <path d="M158 163v-22c0-30 18-49 42-49s42 19 42 49v22" fill="none" stroke="#ff6f9b" stroke-linecap="round" stroke-width="12"/>
+  <path d="M174 226c16 14 36 14 52 0" fill="none" stroke="#6f4ab4" stroke-linecap="round" stroke-width="10"/>
+</svg>

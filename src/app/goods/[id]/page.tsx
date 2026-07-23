@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getRelatedPostsForGoods } from "@/lib/related-post-items";
 import { formatPrice, sourceLabel } from "@/lib/format";
+import { appAsset } from "@/lib/app-assets";
 import { createDataSupabaseClient } from "@/lib/supabase/data";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,7 @@ type ProductRow = {
         is_used: boolean;
         special_benefit?: string | null;
         url: string;
+        external_links?: { short_code?: string | null } | Array<{ short_code?: string | null }> | null;
       }>
     | null;
 };
@@ -68,13 +70,15 @@ export default async function GoodsDetailPage({
   const { id } = await params;
   const supabase = createDataSupabaseClient();
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("products")
     .select(
-      "id,title,brand,category,description,image_url,is_official_product,product_offers(id,source,mall_name,price,shipping_fee,is_official,is_used,special_benefit,url)"
+      "id,title,brand,category,description,image_url,is_official_product,product_offers(id,source,mall_name,price,shipping_fee,is_official,is_used,special_benefit,url,external_links(short_code))"
     )
     .eq("id", id)
-    .single();
+    .maybeSingle();
+
+  if (error) throw new Error("굿즈 정보를 불러오지 못했습니다.", { cause: error });
 
   const product = data as ProductRow | null;
 
@@ -93,6 +97,11 @@ export default async function GoodsDetailPage({
     );
 
   const primaryOffer = offers[0];
+  const primaryExternalLink = primaryOffer
+    ? Array.isArray(primaryOffer.external_links)
+      ? primaryOffer.external_links[0]
+      : primaryOffer.external_links
+    : null;
   const images = [product.image_url].filter(Boolean) as string[];
 
   const relatedPosts = await getRelatedPostsForGoods({
@@ -179,7 +188,7 @@ export default async function GoodsDetailPage({
                 <div className="rounded-2xl border border-[#efd7e7] bg-[#fbf4ff] p-3">
                   <div className="flex items-center gap-3">
                     <Image
-                      src="/semoduck-profile-duck.png"
+                      src={appAsset("/semoduck-profile-duck.webp")}
                       alt=""
                       width={64}
                       height={64}
@@ -192,7 +201,7 @@ export default async function GoodsDetailPage({
                       </p>
 
                       <p className="mt-1 text-xs font-bold text-slate-500">
-                        {sourceLabel(primaryOffer.source as any)} ·{" "}
+                        {sourceLabel(primaryOffer.source)} ·{" "}
                         {primaryOffer.is_official
                           ? "공식 판매처"
                           : "외부 판매 링크"}
@@ -201,7 +210,7 @@ export default async function GoodsDetailPage({
                   </div>
 
                   <a
-                    href={primaryOffer.url}
+                    href={primaryExternalLink?.short_code ? `/go/${encodeURIComponent(primaryExternalLink.short_code)}` : primaryOffer.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#6f4ab4] px-4 text-sm font-black text-white"

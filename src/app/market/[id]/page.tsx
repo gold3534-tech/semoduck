@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import {
   AlertTriangle,
   Flag,
-  Heart,
   MapPin,
   MessageCircle,
   Package,
@@ -21,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { isAdminEmail } from "@/lib/auth";
+import { appAsset } from "@/lib/app-assets";
 import {
   formatDateTime,
   tradeStatusLabel,
@@ -55,6 +55,17 @@ type MarketRow = {
     | null;
 };
 
+type InquiryRow = {
+  id: string;
+  user_id: string;
+  content: string;
+  created_at: string;
+  profiles?:
+    | { nickname?: string | null; email?: string | null }
+    | Array<{ nickname?: string | null; email?: string | null }>
+    | null;
+};
+
 export default async function MarketDetailPage({
   params,
 }: {
@@ -66,15 +77,16 @@ export default async function MarketDetailPage({
   const supabase = createDataSupabaseClient();
   const authClient = await createServerSupabaseClient();
 
-  const { data: auth } = (await authClient?.auth.getUser()) ?? {
-    data: { user: null },
-  };
+  const { data: auth, error: authError } = await authClient.auth.getUser();
+  if (authError && authError.name !== "AuthSessionMissingError") {
+    throw new Error("로그인 상태를 확인하지 못했습니다.", { cause: authError });
+  }
 
   const currentUserId = auth.user?.id ?? null;
   const isLoggedIn = Boolean(currentUserId);
   const isAdmin = isAdminEmail(auth.user?.email);
 
-  const [{ data: itemData }, { data: inquiries }] = await Promise.all([
+  const [itemResult, inquiriesResult] = await Promise.all([
     supabase
       .from("market_items")
       .select(
@@ -83,7 +95,7 @@ export default async function MarketDetailPage({
       .eq("id", id)
       .neq("trade_type", "transfer")
       .not("status", "in", "(hidden,reported)")
-      .single(),
+      .maybeSingle(),
 
     supabase
       .from("market_inquiries")
@@ -93,7 +105,11 @@ export default async function MarketDetailPage({
       .order("created_at", { ascending: true }),
   ]);
 
-  const item = itemData as MarketRow | null;
+  if (itemResult.error) throw new Error("거래글을 불러오지 못했습니다.", { cause: itemResult.error });
+  if (inquiriesResult.error) throw new Error("거래 문의를 불러오지 못했습니다.", { cause: inquiriesResult.error });
+
+  const item = itemResult.data as MarketRow | null;
+  const inquiries = inquiriesResult.data ?? [];
 
   if (!item) {
     notFound();
@@ -339,7 +355,7 @@ export default async function MarketDetailPage({
               <div className="mt-4 flex items-center gap-3">
                 <div className="h-16 w-16 overflow-hidden rounded-full bg-[#fbf4ff]">
                   <SafeImage
-                    src="/semoduck-profile-duck.png"
+                    src={appAsset("/semoduck-profile-duck.webp")}
                     alt=""
                     kind="profile"
                     className="h-full w-full object-contain"
@@ -381,7 +397,7 @@ export default async function MarketDetailPage({
             </h2>
 
             <div className="mt-3 space-y-2">
-              {(inquiries ?? []).map((inquiry: any) => {
+              {((inquiries ?? []) as InquiryRow[]).map((inquiry) => {
                 const writer = Array.isArray(inquiry.profiles)
                   ? inquiry.profiles[0]
                   : inquiry.profiles;

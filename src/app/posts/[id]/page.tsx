@@ -27,14 +27,15 @@ export default async function PostDetailPage({
   const supabase = createDataSupabaseClient();
   const authClient = await createServerSupabaseClient();
 
-  const { data: userData } = (await authClient?.auth.getUser()) ?? {
-    data: { user: null },
-  };
+  const { data: userData, error: authError } = await authClient.auth.getUser();
+  if (authError && authError.name !== "AuthSessionMissingError") {
+    throw new Error("로그인 상태를 확인하지 못했습니다.", { cause: authError });
+  }
 
   const currentUserId = userData.user?.id ?? null;
   const isAdmin = isAdminEmail(userData.user?.email);
 
-  const [{ data: post }, { data: comments }, { data: tagRows }] =
+  const [postResult, commentsResult, tagsResult, reactionsResult] =
     await Promise.all([
       supabase
         .from("posts")
@@ -43,7 +44,7 @@ export default async function PostDetailPage({
         )
         .eq("id", id)
         .eq("is_deleted", false)
-        .single(),
+        .maybeSingle(),
 
       supabase
         .from("comments")
@@ -55,7 +56,18 @@ export default async function PostDetailPage({
         .order("created_at", { ascending: true }),
 
       supabase.from("post_tags").select("tags(name)").eq("post_id", id),
+      currentUserId
+        ? supabase.from("post_reactions").select("type").eq("post_id", id).eq("user_id", currentUserId)
+        : Promise.resolve({ data: [], error: null }),
     ]);
+
+  if (postResult.error) throw new Error("게시글을 불러오지 못했습니다.", { cause: postResult.error });
+  const relatedQueryError = commentsResult.error ?? tagsResult.error ?? reactionsResult.error;
+  if (relatedQueryError) throw new Error("게시글 상세 정보를 불러오지 못했습니다.", { cause: relatedQueryError });
+
+  const post = postResult.data;
+  const comments = commentsResult.data ?? [];
+  const tagRows = tagsResult.data ?? [];
 
   if (!post) {
     notFound();
@@ -107,6 +119,7 @@ export default async function PostDetailPage({
     : [];
 
   const isOwner = currentUserId === post.user_id;
+  const reactionTypes = new Set((reactionsResult.data ?? []).map((reaction) => reaction.type));
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
@@ -159,8 +172,8 @@ export default async function PostDetailPage({
             postId={post.id}
             initialLikes={post.like_count}
             initialBookmarks={post.bookmark_count}
-            initialLiked={false}
-            initialBookmarked={false}
+            initialLiked={reactionTypes.has("like")}
+            initialBookmarked={reactionTypes.has("bookmark")}
             isOwner={isOwner}
             isAdmin={isAdmin}
           />

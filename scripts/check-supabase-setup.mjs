@@ -38,6 +38,12 @@ checks.push(["posts.report_count", !postsSelect.error, postsSelect.error?.messag
 const postImagesSelect = await supabase.from("posts").select("id,image_url").limit(1);
 checks.push(["posts.image_url", !postImagesSelect.error, postImagesSelect.error?.message]);
 
+const mediaAssetsSelect = await supabase.from("media_assets").select("id,linked_type,linked_id").limit(1);
+checks.push(["media_assets table", !mediaAssetsSelect.error, mediaAssetsSelect.error?.message]);
+
+const externalLinksSelect = await supabase.from("external_links").select("id,short_code").limit(1);
+checks.push(["external_links table", !externalLinksSelect.error, externalLinksSelect.error?.message]);
+
 const inquiriesSelect = await supabase.from("market_inquiries").select("id,content").limit(1);
 checks.push(["market_inquiries table", !inquiriesSelect.error, inquiriesSelect.error?.message]);
 
@@ -53,6 +59,7 @@ checks.push(["market-images bucket", bucketNames.has("market-images"), buckets.e
 checks.push(["gallery-images bucket", bucketNames.has("gallery-images"), buckets.error?.message]);
 checks.push(["post-images bucket", bucketNames.has("post-images"), buckets.error?.message]);
 checks.push(["product-images bucket", bucketNames.has("product-images"), buckets.error?.message]);
+checks.push(["app-assets bucket", bucketNames.has("app-assets"), buckets.error?.message]);
 
 let failed = false;
 for (const [name, ok, message] of checks) {

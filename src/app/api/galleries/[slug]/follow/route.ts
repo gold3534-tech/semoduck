@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { invalidateGalleryData } from "@/server/cache/invalidation";
 
 export async function POST(
   _request: Request,
@@ -97,6 +98,7 @@ export async function POST(
         .eq("id", gallery.id)
         .single();
 
+      invalidateGalleryData(slug);
       return NextResponse.json({
         followed: false,
         followerCount: updatedGallery?.follower_count ?? 0
@@ -137,6 +139,7 @@ export async function POST(
       .eq("id", gallery.id)
       .single();
 
+    invalidateGalleryData(slug);
     return NextResponse.json({
       followed: true,
       followerCount: updatedGallery?.follower_count ?? 0
